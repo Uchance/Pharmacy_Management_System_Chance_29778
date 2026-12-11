@@ -4,8 +4,8 @@
 
 - **Dataset name recorded in the original project card:** Pharmacy Sample Database
 - **Reported source URL:** https://databasesample.com/datasets/pharmacy-sample-database
-- **Licence recorded in the original project card:** CC0 1.0 Public Domain
-- **Provenance status:** The source name, URL and licence above were recorded in the earlier project documentation. The exact derivation of the current 600-record CSV from that external dataset has not yet been independently established. Do not describe the CSV as a verified adapted extract until its download/source history is confirmed.
+- **Licence:** CC0 1.0 Public Domain (the Database Sample site states that its own datasets are released under CC0 1.0).
+- **Provenance status:** The project owner confirms that the dataset was downloaded from the source page above and stored in the project's raw-data folder. The current project CSV is a 600-record, 34-column extract/adaptation used for this coursework; its structure and row count differ from the source page's currently described full dataset.
 - **Original format reported in the earlier card:** CSV ZIP
 - **Project format:** CSV
 
@@ -57,7 +57,7 @@ The raw file also contains pharmacy, district and item-category fields that are 
 
 ## 7. Limitations
 
-- The exact external provenance and licence applicability to this particular project CSV remain to be confirmed.
+- The project owner confirms downloading the source dataset from the cited Database Sample page. The project CSV is an adapted/extracted copy; retain this distinction when describing the source.
 - Twelve exact duplicate rows and 37 missing sale dates need explicit cleaning decisions.
 - The source includes 588 distinct sale IDs despite containing 600 data rows.
 - The raw dataset does not supply all attributes needed for every table in the approved 3NF model.
