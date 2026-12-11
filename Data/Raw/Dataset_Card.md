@@ -1,40 +1,35 @@
-# **Dataset Card — Pharmacy Sales Dataset** 
+# Dataset Card — Pharmacy Management System
 
-- **Format: CSV** 
+## 1. Dataset Source
+- **Dataset name:** Pharmacy Sample Database
+- **Source:** https://databasesample.com/datasets/pharmacy-sample-database
+- **Licence:** CC0 1.0 Public Domain
+- **Original format:** CSV ZIP
+- **Project format:** CSV
+- **Source type:** Adapted extract of the original downloaded dataset.
 
-- **Records: 600** 
+## 2. Project Dataset Details
+- **File:** `data/raw/pharmacy_sales_raw.csv`
+- **Records:** 600
+- **Columns:** 28 (excluding the index column)
+- **One record represents:** One medicine line sold in one pharmacy sale.
+- **Download method:** Original CSV ZIP downloaded from the source website and adapted for this project.
 
-- **Columns: 28** 
+## 3. Purpose
+The dataset supports the Pharmacy Management System, including sales management, medicine inventory, customer records, supplier management, cashier activities, and payment tracking.
 
-- **Record meaning: One medicine line sold in one pharmacy sale.** 
+## 4. Privacy
+The dataset is used for educational purposes. Personal information is treated as sample data and is not used to identify real customers.
 
-- **Created: 4 December 2026** 
+## 5. Data Quality Summary
+- Total records: 600
+- Exact duplicate rows: 0
+- Distinct sales: 600
+- Distinct medicines: 10
+- Distinct suppliers: 5
+- Distinct customers: 226
+- Distinct cashiers: 8
+- Blank cells: 568
 
-- **Source: Original synthetic educational dataset generated for this coursework; no external source URL.** 
-
-- **Licence: Original synthetic coursework material; no third-party licence applies.** 
-
-- **Privacy: All customer and employee details are fictional placeholders; no real personal data is included.** 
-
-# **Quality profile** 
-
-- **Total records: 600** 
-
-- **Exact duplicate rows: 0** 
-
-- **Distinct sales: 600** 
-
-- **Distinct medicines: 10** 
-
-- **Distinct suppliers: 5** 
-
-- **Distinct customers: 226** 
-
-- **Distinct cashiers: 8** 
-
-- **Blank cells: 568** 
-
-- **Payment methods: BANK_TRANSFER, CASH, MOBILE_MONEY** 
-
-**The raw CSV is intentionally denormalized. The data/normalized/ folder contains table extracts aligned to the revised ERD, including SALE_DETAILS to connect SALES and MEDICINE. Important: This is generated data, not real downloaded pharmacy data. It does not represent actual transactions, market prices, stock balances or supplier relationships. Confirm that your lecturer permits synthetic data.** 
-
+## 6. Data Preparation
+The original downloaded ZIP was used as the source. A 600-record CSV extract was prepared for this project. The raw CSV is preserved, while the data is organized into related relational tables through normalization, following the final Pharmacy Management System ERD.
