@@ -1,180 +1,165 @@
-# Data Normalization — Pharmacy Management System
+# Database Normalization – Pharmacy Management System
 
 ## 1. Introduction
 
-Normalization is the process of organizing data into related tables to reduce duplication, prevent update anomalies, and maintain data integrity.
+This document explains how the raw pharmacy dataset is transformed into relational tables using First Normal Form (1NF), Second Normal Form (2NF), and Third Normal Form (3NF).
 
-The Pharmacy Management System uses a relational database designed to reach Third Normal Form (3NF). The design supports medicine inventory, purchases, sales, customers, employees, cashiers, suppliers, and bank payments.
+**Raw dataset:** `Data/Raw/pharmacy_management_dataset.csv`
+
+The CSV contains 600 sale records and 34 columns. Each raw record represents one sale and can contain up to three medicine groups (`item1`, `item2`, and `item3`).
+
+The purpose of normalization is to remove repeating groups, reduce data duplication, improve data consistency, and organize information into related database tables.
 
 ## 2. Unnormalized Form (UNF)
 
-The original pharmacy sales dataset contains information about sales, customers, cashiers, medicines, and payment methods in a wide CSV structure.
+The original CSV contains sale information and up to three medicine groups in the same record.
 
-A sale can contain several medicine items in the same record. This creates repeating groups and makes the data difficult to manage.
+For example, the medicine fields are repeated as:
 
-Example:
+- `item1_medicine_id`, `item1_medicine_name`, `item1_quantity`, `item1_unit_price`
+- `item2_medicine_id`, `item2_medicine_name`, `item2_quantity`, `item2_unit_price`
+- `item3_medicine_id`, `item3_medicine_name`, `item3_quantity`, `item3_unit_price`
 
-| sale_id | customer_name | cashier_name | medicine_1 | quantity_1 | medicine_2 | quantity_2 |
-|---|---|---|---|---:|---|---:|
-| 1 | Customer 001 | Cashier 01 | Paracetamol | 2 | Ibuprofen | 1 |
-| 2 | Customer 002 | Cashier 02 | Amoxicillin | 3 | — | — |
+This structure creates repeating groups because one sale can contain several medicines in separate sets of columns.
 
-### Problems in UNF
-
-- Repeating medicine columns.
-- Duplicate customer and cashier information.
-- Difficulties updating medicine information.
-- Difficulty maintaining consistent records.
+**Problem:** Repeating medicine groups make it difficult to add, update, and query sale items consistently.
 
 ## 3. First Normal Form (1NF)
 
-A table is in First Normal Form when:
-- Each column contains atomic values.
-- There are no repeating groups.
-- Each record can be uniquely identified.
+To achieve 1NF, the repeating medicine groups are unpivoted. Each medicine group becomes a separate row, while the sale information is repeated for each medicine line.
 
-To achieve 1NF, each medicine sold is represented as a separate sale-detail record.
+The resulting logical structure contains:
 
-Example:
+- Sale information: `sale_id`, `sale_date`, `customer_id`, `customer_name`, `customer_phone`, `cashier_id`, `cashier_name`, `payment_method`, and `payment_status`.
+- Medicine information: `medicine_id`, `medicine_name`, `category`, `supplier_id`, `supplier_name`, `quantity`, and `unit_price`.
+- A generated `line_number` to identify each medicine line within a sale.
 
-| sale_id | customer_id | cashier_id | medicine_id | quantity | unit_price |
-|---|---|---|---|---:|---:|
-| 1 | 1 | 1 | 101 | 2 | 500 |
-| 1 | 1 | 1 | 102 | 1 | 800 |
-| 2 | 2 | 2 | 103 | 3 | 1200 |
+For example, if a sale contains three medicines, it becomes three rows with the same `sale_id` and different line numbers.
 
-Each row now represents one medicine line in a sale.
+Each row now represents one medicine line, and each field contains one atomic value.
+
+**Result:** Repeating groups are removed, and the data satisfies the 1NF structure.
 
 ## 4. Second Normal Form (2NF)
 
-A table is in Second Normal Form when:
-- It is already in 1NF.
-- Every non-key attribute depends on the whole primary key.
-- Partial dependencies are removed.
+To achieve 2NF, sale-level information is separated from medicine-line information.
 
-The design separates sale information from medicine-line information.
+The logical relations are:
 
-For example:
+### SALES
 
-**SALES**
-- sale_id (PK)
-- customer_id (FK)
-- employee_id (FK)
-- cashier_id (FK)
-- sale_date
-- total_amount
+Stores information that describes the entire sale:
 
-**SALE_DETAILS**
-- sale_detail_id (PK)
-- sale_id (FK)
-- medicine_id (FK)
-- quantity
-- unit_price
+- `sale_id`
+- `sale_date`
+- `customer_id`
+- `customer_name`
+- `customer_phone`
+- `cashier_id`
+- `cashier_name`
+- `payment_method`
+- `payment_status`
 
-Medicine information is stored separately in MEDICINE, while customer, cashier, and employee information are stored in their respective tables.
+### SALE_DETAILS
+
+Stores the individual medicines included in each sale:
+
+- `sale_id`
+- `line_number`
+- `medicine_id`
+- `medicine_name`
+- `category`
+- `supplier_id`
+- `supplier_name`
+- `quantity`
+- `unit_price`
+
+The sale header attributes depend on the sale identifier, while the medicine-line attributes belong to individual sale lines.
+
+This separation prevents sale information from being unnecessarily repeated for every medicine.
+
+**Result:** Sale-level and medicine-line information are separated, removing partial dependencies from the line-level structure.
 
 ## 5. Third Normal Form (3NF)
 
-A table is in Third Normal Form when:
-- It is already in 2NF.
-- It contains no transitive dependencies.
-- Non-key attributes depend only on the primary key.
+To achieve 3NF, information about customers, employees, cashiers, suppliers, and medicines is separated into independent relations.
 
-The final database separates information into the following ten related tables.
+The final database follows the approved 10-table ERD:
 
-### Final relational tables
+| Table | Purpose |
+|---|---|
+| SUPPLIER | Stores supplier information. |
+| MEDICINE | Stores medicine details and preferred supplier. |
+| EMPLOYEE | Stores employee information. |
+| CASHIER | Stores cashier information. |
+| CUSTOMER | Stores customer information. |
+| PURCHASE | Stores medicine purchase transactions. |
+| PURCHASE_DETAILS | Stores medicines included in purchases. |
+| SALES | Stores sale transaction information. |
+| SALE_DETAILS | Stores individual medicines sold. |
+| PAYMENT | Stores payments associated with sales. |
 
-**1. SUPPLIER**
-- supplier_id (PK)
-- supplier_name
-- phone (UQ)
-- email (UQ)
-- address
+### Main functional dependencies
 
-**2. MEDICINE**
-- medicine_id (PK)
-- supplier_id (FK)
-- barcode (UQ)
-- medicine_name
-- unit_price
-- quantity_in_stock
-- expiry_date
+- `supplier_id` determines supplier details.
+- `medicine_id` determines medicine details and its preferred supplier.
+- `employee_id` determines employee details.
+- `cashier_id` determines cashier details.
+- `customer_id` determines customer details.
+- `purchase_id` determines purchase header information.
+- `purchase_detail_id` determines an individual purchase line.
+- `sale_id` determines sale header information.
+- `sale_detail_id` determines an individual sale line.
+- `payment_id` determines payment information.
 
-**3. EMPLOYEE**
-- employee_id (PK)
-- employee_name
-- phone (UQ)
-- email (UQ)
-- role
+Non-key attributes are stored with the entity they describe, rather than being unnecessarily repeated across transaction records.
 
-**4. CUSTOMER**
-- customer_id (PK)
-- customer_name
-- phone (UQ)
-- email (UQ)
+**Result:** The final design separates the main entities and uses primary keys and foreign keys to maintain relationships and referential integrity.
 
-**5. CASHIER**
-- cashier_id (PK)
-- cashier_name
-- phone (UQ)
+## 6. Relationships and Referential Integrity
 
-**6. PURCHASE**
-- purchase_id (PK)
-- supplier_id (FK)
-- employee_id (FK)
-- purchase_date
-- total_amount
+The final ERD defines these relationships:
 
-**7. PURCHASE_DETAILS**
-- purchase_detail_id (PK)
-- purchase_id (FK)
-- medicine_id (FK)
-- quantity
-- unit_cost
+- One supplier can supply many medicines.
+- One supplier can be associated with many purchases.
+- One employee can handle many purchases and sales.
+- One purchase can contain multiple purchase-detail records.
+- One medicine can appear in many purchase-detail records.
+- One customer can have multiple sales.
+- One cashier can process multiple sales.
+- One sale can contain multiple sale-detail records.
+- One medicine can appear in many sale-detail records.
+- One sale can have multiple payment records.
 
-**8. SALES**
-- sale_id (PK)
-- customer_id (FK)
-- employee_id (FK)
-- cashier_id (FK)
-- sale_date
-- total_amount
+The design uses the following referential actions:
 
-**9. SALE_DETAILS**
-- sale_detail_id (PK)
-- sale_id (FK)
-- medicine_id (FK)
-- quantity
-- unit_price
+- **CASCADE:** Deletes dependent detail or payment records when their parent transaction is deleted, where specified in the ERD.
+- **SET NULL:** Preserves a sale when its associated customer record is deleted.
+- **NO ACTION:** Prevents deletion of referenced supplier, medicine, employee, or cashier records where dependent records exist.
 
-**10. PAYMENT**
-- payment_id (PK)
-- sale_id (FK)
-- amount
-- payment_method
-- payment_status
-- payment_date
-- transaction_reference (UQ)
+## 7. Raw Dataset and Final ERD Scope
 
-## 6. Many-to-Many Relationships
+Some columns in the original CSV do not have corresponding fields or tables in the final 10-table ERD:
 
-Two many-to-many relationships are resolved using detail tables:
+| Raw CSV information | Final ERD status |
+|---|---|
+| `pharmacy_id`, `pharmacy_name`, `district` | Not represented in the final ERD. |
+| `itemN_category` | Category was excluded from the final ERD. |
+| `bank_name` | No corresponding bank field or BANK table exists in the final ERD. |
+| `cashier_id`, `cashier_name` | Mapped to CASHIER and the SALES cashier relationship. |
+| `itemN_supplier_id`, `itemN_supplier_name` | Mapped to SUPPLIER and MEDICINE. |
+| `itemN_medicine_id`, `itemN_medicine_name` | Mapped to MEDICINE and SALE_DETAILS. |
 
-- PURCHASE and MEDICINE are connected through PURCHASE_DETAILS.
-- SALES and MEDICINE are connected through SALE_DETAILS.
+The raw CSV does not provide separate purchase transactions, so PURCHASE and PURCHASE_DETAILS require purchase data from another source or separately prepared records.
 
-Each detail table stores the quantity and applicable unit cost or selling price.
+The CSV also does not provide a separate responsible employee identifier, payment date, or transaction reference. These fields must not be invented during data mapping.
 
-## 7. Benefits of Normalization
-
-The 3NF design:
-- Reduces unnecessary data duplication.
-- Improves data consistency.
-- Prevents insertion, update, and deletion anomalies.
-- Maintains relationships through primary and foreign keys.
-- Supports inventory, purchasing, sales, and payment management.
-- Makes the database easier to maintain and query.
+These differences should be considered during data cleaning and loading so that the source data is not incorrectly represented.
 
 ## 8. Conclusion
 
-The Pharmacy Management System database is organized into ten related tables. The design separates customer, employee, cashier, supplier, medicine, purchase, sales, and payment information. The detail tables resolve many-to-many relationships, and the structure provides a foundation for implementing the system in Oracle Database.
+The pharmacy dataset is normalized by removing repeated medicine groups, separating sale headers from sale details, and organizing the information into the ten entities in the final ERD.
+
+The resulting design uses primary keys, foreign keys, unique constraints, and check constraints to support data consistency and referential integrity.
+
+The final logical design provides the structure for implementing the Pharmacy Management System database in Oracle.

@@ -1,35 +1,54 @@
 # Dataset Card — Pharmacy Management System
 
 ## 1. Dataset Source
+
 - **Dataset name:** Pharmacy Sample Database
 - **Source:** https://databasesample.com/datasets/pharmacy-sample-database
 - **Licence:** CC0 1.0 Public Domain
-- **Original format:** CSV ZIP
+- **Original download format:** CSV ZIP
 - **Project format:** CSV
 - **Source type:** Adapted extract of the original downloaded dataset.
 
 ## 2. Project Dataset Details
-- **File:** `data/raw/pharmacy_sales_raw.csv`
+
+- **File:** `pharmacy_management_dataset.csv`
+- **Repository location:** `Data/Raw/`
 - **Records:** 600
-- **Columns:** 28 (excluding the index column)
-- **One record represents:** One medicine line sold in one pharmacy sale.
-- **Download method:** Original CSV ZIP downloaded from the source website and adapted for this project.
+- **Columns:** 34
+- **One record represents:** One pharmacy sale, which can contain up to three medicine item groups.
+- **Download method:** The original CSV ZIP was downloaded from Database Sample and an extract was prepared for this project.
 
 ## 3. Purpose
-The dataset supports the Pharmacy Management System, including sales management, medicine inventory, customer records, supplier management, cashier activities, and payment tracking.
+
+The dataset supports the design of a Pharmacy Management System for managing sales, medicines, suppliers, customers, cashiers, and payment information.
 
 ## 4. Privacy
-The dataset is used for educational purposes. Personal information is treated as sample data and is not used to identify real customers.
+
+The dataset contains sample and anonymised customer information. It is used for educational purposes and is not intended to identify real customers.
 
 ## 5. Data Quality Summary
-- Total records: 600
-- Exact duplicate rows: 0
-- Distinct sales: 600
-- Distinct medicines: 10
-- Distinct suppliers: 5
-- Distinct customers: 226
-- Distinct cashiers: 8
-- Blank cells: 568
 
-## 6. Data Preparation
-The original downloaded ZIP was used as the source. A 600-record CSV extract was prepared for this project. The raw CSV is preserved, while the data is organized into related relational tables through normalization, following the final Pharmacy Management System ERD.
+Based on the project CSV:
+
+- Total records: 600
+- Total columns: 34
+- Exact duplicate rows: 12
+- Distinct sale IDs: 588
+- Missing sale dates: 37
+- Blank cells: 4,346
+- Medicine lines represented: 1,241
+- Distinct medicines: 12
+- Distinct suppliers: 5
+- Distinct customers: 168
+- Distinct cashiers: 6
+- Distinct pharmacies: 4
+
+Some blank fields are expected because a sale may contain fewer than three medicine items. Bank names are also not applicable to cash and mobile-money payments.
+
+## 6. Data Preparation and Limitations
+
+The CSV is preserved as the project's raw input dataset. During normalization, the repeated medicine groups will be separated into individual sale-detail records.
+
+The dataset mainly supports sales-related entities. It does not provide all the information required to populate every field in the final relational design. Purchase records and certain transaction details may therefore require separately documented sample data.
+
+The final relational design follows the approved Pharmacy Management System ERD and is organized into ten related tables.
