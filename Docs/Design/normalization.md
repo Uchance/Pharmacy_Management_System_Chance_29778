@@ -91,7 +91,7 @@ The raw CSV is primarily a sales dataset. It does not provide complete purchase 
 - Missing sale dates and duplicate rows must be addressed in a documented cleaning step before loading.
 - The source file must not be silently changed during normalization.
 
-The source dataset's exact derivation from the cited Database Sample page still requires confirmation. The page's licence does not by itself establish the provenance of this particular 600-row project extract.
+The project owner confirms downloading the dataset from the cited Database Sample page. The current project CSV is a 600-row, 34-column extract/adaptation rather than the full dataset described on the source page. The source page states that its own datasets are released under CC0 1.0.
 
 ## 8. Benefits and Conclusion
 
