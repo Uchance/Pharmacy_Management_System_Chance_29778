@@ -1,97 +1,166 @@
-# Data Dictionary — Pharmacy Management System
+# Pharmacy Management System — Data Dictionary
 
-This dictionary describes the seven-table design aligned with the medicine-sales, payment, stock-checking and supplier-replenishment process. Table and column names are written in uppercase to match the logical Oracle schema.
+**Student:** Uwamahoro Chance  
+**Student ID:** 29778  
+**Group:** TUE  
+**Project:** Pharmacy Management System  
+**Database User:** CHANCE_ADMIN  
+**PDB:** TUE_29778_CHANCE_PHARM_DB  
+**Tablespace:** PHARM_DATA
 
-## 1. SUPPLIER
+## 1. Database Overview
 
-| Column | Data type | Key / constraint | Required | Meaning |
+The Pharmacy Management System database manages suppliers, medicines, customers, cashiers, sales, sale details and payments. It contains seven related tables.
+
+All seven tables are stored in the `PHARM_DATA` tablespace.
+
+## 2. Table Descriptions and Justification
+
+| Table | Purpose and justification |
+|---|---|
+| SUPPLIER | Stores supplier contact information. Separating suppliers avoids repeating supplier details for every medicine. |
+| MEDICINE | Stores medicine names, barcodes, prices, stock quantities, expiry dates and supplier references. |
+| CUSTOMER | Stores customer contact information separately from sales. |
+| CASHIER | Stores cashier information for identifying employees responsible for sales. |
+| SALES | Records each sale, its date, total amount, customer and cashier. |
+| SALE_DETAILS | Records individual medicines and quantities in each sale. It resolves the many-to-many relationship between SALES and MEDICINE. |
+| PAYMENT | Stores payment details, including method, amount, date, transaction reference and status. |
+
+## 3. Normalization
+
+The database follows the principles of Third Normal Form (3NF):
+
+- **First Normal Form (1NF):** Each column stores a single value, and each table has a primary key.
+- **Second Normal Form (2NF):** Non-key attributes depend on the complete primary key. The SALE_DETAILS table uses a single-column surrogate primary key and a unique constraint on SALE_ID and MEDICINE_ID.
+- **Third Normal Form (3NF):** Non-key attributes depend on the key and not on other non-key attributes. Supplier, customer, cashier, medicine, sale and payment information are separated into appropriate tables.
+
+The SALE_DETAILS table resolves the many-to-many relationship between SALES and MEDICINE.
+
+## 4. Column Data Dictionary
+
+### 4.1 SUPPLIER
+
+**Purpose:** Stores medicine supplier information.
+
+| Column | Data type | Null? | Constraint/default | Description |
 |---|---|---|---|---|
-| supplier_id | NUMBER | PK | Yes | Unique supplier identifier |
-| supplier_name | VARCHAR2(100) | — | Yes | Supplier name |
-| phone | VARCHAR2(15) | UQ | Yes | Supplier phone number |
-| email | VARCHAR2(100) | UQ | Yes | Supplier email |
-| address | VARCHAR2(200) | — | Yes | Supplier address |
+| SUPPLIER_ID | NUMBER(10,0) | No | PK, identity BY DEFAULT | Unique supplier identifier. |
+| SUPPLIER_NAME | VARCHAR2(100) | No | NOT NULL | Supplier's name. |
+| PHONE | VARCHAR2(20) | No | UNIQUE, NOT NULL | Supplier telephone number. |
+| EMAIL | VARCHAR2(100) | No | UNIQUE, NOT NULL | Supplier email address. |
+| ADDRESS | VARCHAR2(150) | No | NOT NULL | Supplier address. |
 
-## 2. MEDICINE
+### 4.2 MEDICINE
 
-| Column | Data type | Key / constraint | Required | Meaning |
+**Purpose:** Stores medicine details and stock information.
+
+| Column | Data type | Null? | Constraint/default | Description |
 |---|---|---|---|---|
-| medicine_id | NUMBER | PK | Yes | Unique medicine identifier |
-| supplier_id | NUMBER | FK → SUPPLIER.supplier_id | Yes | Supplier associated with the medicine |
-| barcode | VARCHAR2(50) | UQ | Yes | Unique medicine barcode |
-| medicine_name | VARCHAR2(100) | — | Yes | Medicine name |
-| unit_price | NUMBER(10,2) | CK: > 0 | Yes | Current selling price per unit |
-| quantity_in_stock | NUMBER | CK: >= 0 | Yes | Available stock quantity |
-| expiry_date | DATE | — | Yes | Medicine expiry date |
+| MEDICINE_ID | NUMBER(10,0) | No | PK, identity BY DEFAULT | Unique medicine identifier. |
+| SUPPLIER_ID | NUMBER(10,0) | No | FK, NOT NULL | References SUPPLIER. |
+| BARCODE | VARCHAR2(50) | No | UNIQUE, NOT NULL | Unique medicine barcode. |
+| MEDICINE_NAME | VARCHAR2(100) | No | NOT NULL | Medicine name. |
+| UNIT_PRICE | NUMBER(10,2) | No | CHECK > 0, NOT NULL | Price per unit. |
+| QUANTITY_IN_STOCK | NUMBER(10,0) | No | CHECK >= 0, DEFAULT 0 | Available stock quantity. |
+| EXPIRY_DATE | DATE | No | NOT NULL | Medicine expiry date. |
 
-## 3. CUSTOMER
+### 4.3 CUSTOMER
 
-| Column | Data type | Key / constraint | Required | Meaning |
+**Purpose:** Stores customer contact information.
+
+| Column | Data type | Null? | Constraint/default | Description |
 |---|---|---|---|---|
-| customer_id | NUMBER | PK | Yes | Unique customer identifier |
-| customer_name | VARCHAR2(100) | — | Yes | Customer name |
-| phone | VARCHAR2(15) | UQ | Yes | Customer phone number |
-| email | VARCHAR2(100) | UQ | Yes | Customer email |
+| CUSTOMER_ID | NUMBER(10,0) | No | PK, identity BY DEFAULT | Unique customer identifier. |
+| CUSTOMER_NAME | VARCHAR2(100) | No | NOT NULL | Customer's full name. |
+| PHONE | VARCHAR2(20) | No | UNIQUE, NOT NULL | Customer telephone number. |
+| EMAIL | VARCHAR2(100) | No | UNIQUE, NOT NULL | Customer email address. |
 
-## 4. CASHIER
+### 4.4 CASHIER
 
-| Column | Data type | Key / constraint | Required | Meaning |
+**Purpose:** Stores cashier information.
+
+| Column | Data type | Null? | Constraint/default | Description |
 |---|---|---|---|---|
-| cashier_id | NUMBER | PK | Yes | Unique cashier identifier |
-| cashier_name | VARCHAR2(100) | — | Yes | Cashier name |
-| phone | VARCHAR2(15) | UQ | Yes | Cashier phone number |
+| CASHIER_ID | NUMBER(10,0) | No | PK, identity BY DEFAULT | Unique cashier identifier. |
+| CASHIER_NAME | VARCHAR2(100) | No | NOT NULL | Cashier's name. |
+| PHONE | VARCHAR2(20) | No | UNIQUE, NOT NULL | Cashier telephone number. |
 
-## 5. SALES
+### 4.5 SALES
 
-| Column | Data type | Key / constraint | Required | Meaning |
+**Purpose:** Records customer sales and the cashier responsible.
+
+| Column | Data type | Null? | Constraint/default | Description |
 |---|---|---|---|---|
-| sale_id | NUMBER | PK | Yes | Unique sale identifier |
-| customer_id | NUMBER | FK → CUSTOMER.customer_id; SET NULL | No | Customer making the purchase; may be null if customer is deleted |
-| cashier_id | NUMBER | FK → CASHIER.cashier_id | Yes | Cashier processing the sale |
-| sale_date | DATE | — | Yes | Date of sale |
-| total_amount | NUMBER(10,2) | CK: > 0 | Yes | Total sale amount |
+| SALE_ID | NUMBER(10,0) | No | PK, identity BY DEFAULT | Unique sale identifier. |
+| CUSTOMER_ID | NUMBER(10,0) | Yes | FK, ON DELETE SET NULL | References CUSTOMER; allows a sale to remain if its customer is deleted. |
+| CASHIER_ID | NUMBER(10,0) | No | FK, NOT NULL | References CASHIER. |
+| SALE_DATE | DATE | No | DEFAULT SYSDATE | Date and time of sale. |
+| TOTAL_AMOUNT | NUMBER(10,2) | No | CHECK > 0, NOT NULL | Total sale amount. |
 
-## 6. SALE_DETAILS
+### 4.6 SALE_DETAILS
 
-| Column | Data type | Key / constraint | Required | Meaning |
+**Purpose:** Stores the medicines and quantities included in each sale.
+
+| Column | Data type | Null? | Constraint/default | Description |
 |---|---|---|---|---|
-| sale_detail_id | NUMBER | PK | Yes | Unique sale-line identifier |
-| sale_id | NUMBER | FK → SALES.sale_id | Yes | Parent sale |
-| medicine_id | NUMBER | FK → MEDICINE.medicine_id | Yes | Medicine sold |
-| quantity | NUMBER | CK: > 0 | Yes | Quantity sold |
-| unit_price | NUMBER(10,2) | CK: > 0 | Yes | Selling price per unit at the time of sale |
+| SALE_DETAIL_ID | NUMBER(10,0) | No | PK, identity BY DEFAULT | Unique sale-detail identifier. |
+| SALE_ID | NUMBER(10,0) | No | FK, CASCADE, NOT NULL | References SALES. |
+| MEDICINE_ID | NUMBER(10,0) | No | FK, NOT NULL | References MEDICINE. |
+| QUANTITY | NUMBER(10,0) | No | CHECK > 0, NOT NULL | Quantity of medicine sold. |
+| UNIT_PRICE | NUMBER(10,2) | No | CHECK > 0, NOT NULL | Medicine unit price at the time of sale. |
 
-## 7. PAYMENT
+A unique constraint on (SALE_ID, MEDICINE_ID) prevents the same medicine from appearing more than once in the same sale.
 
-| Column | Data type | Key / constraint | Required | Meaning |
+### 4.7 PAYMENT
+
+**Purpose:** Records payments made for sales.
+
+| Column | Data type | Null? | Constraint/default | Description |
 |---|---|---|---|---|
-| payment_id | NUMBER | PK | Yes | Unique payment identifier |
-| sale_id | NUMBER | FK → SALES.sale_id | Yes | Sale associated with the payment |
-| amount | NUMBER(10,2) | CK: > 0 | Yes | Amount paid |
-| payment_method | VARCHAR2(20) | CK: CASH, MOBILE_MONEY, BANK_TRANSFER | Yes | Method used to pay |
-| payment_status | VARCHAR2(20) | CK: PAID, PENDING | Yes | Payment status |
-| payment_date | DATE | — | Yes | Payment date |
-| transaction_reference | VARCHAR2(50) | UQ | Yes | Unique payment transaction reference |
+| PAYMENT_ID | NUMBER(10,0) | No | PK, identity BY DEFAULT | Unique payment identifier. |
+| SALE_ID | NUMBER(10,0) | No | FK, UNIQUE, CASCADE | References SALES; one payment record per sale. |
+| PAYMENT_METHOD | VARCHAR2(50) | No | CHECK, NOT NULL | CASH, BANK_TRANSFER or MOBILE_MONEY. |
+| PAYMENT_DATE | DATE | No | DEFAULT SYSDATE | Payment date and time. |
+| TRANSACTION_REF | VARCHAR2(50) | Yes | UNIQUE | Optional transaction reference. |
+| AMOUNT | NUMBER(12,2) | No | CHECK > 0, NOT NULL | Payment amount. |
+| PAYMENT_STATUS | VARCHAR2(20) | No | CHECK, DEFAULT 'PENDING' | PAID or PENDING. |
 
-## 8. Foreign-Key Relationships and Delete Rules
+## 5. Primary Keys and Foreign Keys
 
-| Parent table | Child table | Foreign key | Cardinality | Delete rule |
-|---|---|---|---|---|
-| SUPPLIER | MEDICINE | MEDICINE.supplier_id | 1 : 0..* | NO ACTION |
-| CUSTOMER | SALES | SALES.customer_id | 1 : 0..* | SET NULL |
-| CASHIER | SALES | SALES.cashier_id | 1 : 0..* | NO ACTION |
-| SALES | SALE_DETAILS | SALE_DETAILS.sale_id | 1 : 1..* | CASCADE |
-| MEDICINE | SALE_DETAILS | SALE_DETAILS.medicine_id | 1 : 0..* | NO ACTION |
-| SALES | PAYMENT | PAYMENT.sale_id | 1 : 0..* | CASCADE |
+| Table | Primary key | Foreign key |
+|---|---|---|
+| SUPPLIER | SUPPLIER_ID | None |
+| MEDICINE | MEDICINE_ID | SUPPLIER_ID |
+| CUSTOMER | CUSTOMER_ID | None |
+| CASHIER | CASHIER_ID | None |
+| SALES | SALE_ID | CUSTOMER_ID, CASHIER_ID |
+| SALE_DETAILS | SALE_DETAIL_ID | SALE_ID, MEDICINE_ID |
+| PAYMENT | PAYMENT_ID | SALE_ID |
 
-## 9. Design Notes
+All seven primary keys are generated using Oracle identity columns with `GENERATED BY DEFAULT AS IDENTITY`.
 
-- CUSTOMER is optional on a sale because SALES.customer_id uses SET NULL.
-- CASHIER records the staff member processing the sale. Pharmacist and stock-manager identities are not separately recorded in this seven-table scope.
-- MEDICINE.supplier_id identifies the supplier associated with the medicine. Stock quantity and expiry date are maintained in MEDICINE.
-- BANK is not a separate entity. Bank transfers are represented by PAYMENT.payment_method = BANK_TRANSFER and the payment transaction reference.
-- PAYMENT.sale_id is not unique, so a sale can have multiple payment records.
-- SALE_DETAILS resolves the many-to-many relationship between SALES and MEDICINE.
-- Supplier replenishment is represented in the process and supplier/medicine relationship. This design does not store purchase-order or goods-received transactions.
-- The minimum-one detail requirement shown by 1..* is a business rule. A foreign key alone does not guarantee that every sale has at least one detail row; enforce it through application logic or an appropriate database mechanism.
-- The raw CSV contains additional fields that are outside this seven-table design. The raw file remains unchanged; any cleaning and mapping must be documented separately.
+## 6. Referential Integrity and Delete Rules
+
+| Foreign key | Referenced table | Delete rule |
+|---|---|---|
+| FK_MEDICINE_SUPPLIER | SUPPLIER | NO ACTION |
+| FK_PAYMENT_SALES | SALES | CASCADE |
+| FK_SALES_CASHIER | CASHIER | NO ACTION |
+| FK_SALES_CUSTOMER | CUSTOMER | SET NULL |
+| FK_DETAILS_MEDICINE | MEDICINE | NO ACTION |
+| FK_DETAILS_SALES | SALES | CASCADE |
+
+## 7. Integrity Constraints
+
+The database uses:
+
+- **Primary key constraints:** Ensure each record is uniquely identified.
+- **Foreign key constraints:** Maintain relationships between tables.
+- **Unique constraints:** Prevent duplicate phone numbers, email addresses, barcodes, payment references and specified sale relationships.
+- **Check constraints:** Validate positive prices and amounts, non-negative stock, positive sale quantities, allowed payment methods and payment statuses.
+- **NOT NULL constraints:** Ensure required fields contain values.
+- **Default values:** Automatically set stock to zero, sale and payment dates to the current date, and payment status to PENDING.
+
+## 8. Conclusion
+
+The seven-table database provides a structured foundation for managing pharmacy operations. Primary keys, foreign keys, unique constraints, check constraints and default values support data accuracy and referential integrity. The normalized design reduces unnecessary duplication and supports reliable reporting and transaction management.
