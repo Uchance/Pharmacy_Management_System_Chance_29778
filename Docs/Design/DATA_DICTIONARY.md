@@ -1,234 +1,131 @@
-# Data Dictionary – Pharmacy Management System
+# Data Dictionary — Pharmacy Management System
 
-## 1. Introduction
+This dictionary describes the approved ten-table ERD. Table and column names are written in uppercase to match the logical Oracle schema.
 
-This data dictionary describes the tables, columns, data types, keys, and constraints of the Pharmacy Management System.
+## 1. SUPPLIER
 
-It follows the final approved Entity Relationship Diagram (ERD), which contains ten related tables. The design supports medicine management, suppliers, purchases, sales, customers, employees, cashiers, and payments.
+| Column | Data type | Key / constraint | Required | Meaning |
+|---|---|---|---|---|
+| supplier_id | NUMBER | PK | Yes | Unique supplier identifier |
+| supplier_name | VARCHAR2(100) | — | Yes | Supplier name |
+| phone | VARCHAR2(15) | UQ | Yes | Supplier phone number |
+| email | VARCHAR2(100) | UQ | Yes | Supplier email |
+| address | VARCHAR2(200) | — | Yes | Supplier address |
 
-## 2. Database Tables and Attributes
+## 2. MEDICINE
 
-### 2.1 SUPPLIER
+| Column | Data type | Key / constraint | Required | Meaning |
+|---|---|---|---|---|
+| medicine_id | NUMBER | PK | Yes | Unique medicine identifier |
+| supplier_id | NUMBER | FK → SUPPLIER.supplier_id | Yes | Preferred supplier |
+| barcode | VARCHAR2(50) | UQ | Yes | Unique medicine barcode |
+| medicine_name | VARCHAR2(100) | — | Yes | Medicine name |
+| unit_price | NUMBER(10,2) | CK: > 0 | Yes | Current selling price per unit |
+| quantity_in_stock | NUMBER | CK: >= 0 | Yes | Available stock quantity |
+| expiry_date | DATE | — | Yes | Medicine expiry date |
 
-Stores information about medicine suppliers.
+## 3. EMPLOYEE
 
-| Attribute | Data type | Constraint | Description |
-|---|---|---|---|
-| supplier_id | NUMBER | PK | Unique supplier identifier |
-| supplier_name | VARCHAR2(100) | NOT NULL | Supplier's name |
-| phone | VARCHAR2(15) | UQ | Supplier phone number |
-| email | VARCHAR2(100) | UQ | Supplier email address |
-| address | VARCHAR2(200) | | Supplier's address |
+| Column | Data type | Key / constraint | Required | Meaning |
+|---|---|---|---|---|
+| employee_id | NUMBER | PK | Yes | Unique employee identifier |
+| employee_name | VARCHAR2(100) | — | Yes | Employee name |
+| phone | VARCHAR2(15) | UQ | Yes | Employee phone number |
+| role | VARCHAR2(50) | — | Yes | Employee's job role |
 
-### 2.2 MEDICINE
+## 4. CASHIER
 
-Stores information about medicines available in the pharmacy.
+| Column | Data type | Key / constraint | Required | Meaning |
+|---|---|---|---|---|
+| cashier_id | NUMBER | PK | Yes | Unique cashier identifier |
+| cashier_name | VARCHAR2(100) | — | Yes | Cashier name |
+| phone | VARCHAR2(15) | UQ | Yes | Cashier phone number |
 
-| Attribute | Data type | Constraint | Description |
-|---|---|---|---|
-| medicine_id | NUMBER | PK | Unique medicine identifier |
-| supplier_id | NUMBER | FK | Preferred supplier |
-| barcode | VARCHAR2(50) | UQ | Unique medicine barcode |
-| medicine_name | VARCHAR2(100) | NOT NULL | Medicine name |
-| unit_price | NUMBER(10,2) | CK: > 0 | Selling price per unit |
-| quantity_in_stock | NUMBER | CK: >= 0 | Available stock quantity |
-| expiry_date | DATE | | Medicine expiry date |
+## 5. PURCHASE
 
-### 2.3 EMPLOYEE
+| Column | Data type | Key / constraint | Required | Meaning |
+|---|---|---|---|---|
+| purchase_id | NUMBER | PK | Yes | Unique purchase identifier |
+| supplier_id | NUMBER | FK → SUPPLIER.supplier_id | Yes | Supplier for this purchase |
+| employee_id | NUMBER | FK → EMPLOYEE.employee_id | Yes | Employee responsible for the purchase |
+| purchase_date | DATE | — | Yes | Purchase date |
+| total_amount | NUMBER(10,2) | CK: > 0 | Yes | Total purchase amount |
 
-Stores information about pharmacy employees.
+## 6. PURCHASE_DETAILS
 
-| Attribute | Data type | Constraint | Description |
-|---|---|---|---|
-| employee_id | NUMBER | PK | Unique employee identifier |
-| phone | VARCHAR2(15) | UQ | Employee phone number |
-| employee_name | VARCHAR2(100) | NOT NULL | Employee's name |
-| role | VARCHAR2(50) | | Employee's job role |
+| Column | Data type | Key / constraint | Required | Meaning |
+|---|---|---|---|---|
+| purchase_detail_id | NUMBER | PK | Yes | Unique purchase-line identifier |
+| purchase_id | NUMBER | FK → PURCHASE.purchase_id | Yes | Parent purchase |
+| medicine_id | NUMBER | FK → MEDICINE.medicine_id | Yes | Medicine purchased |
+| quantity | NUMBER | CK: > 0 | Yes | Quantity purchased |
+| unit_cost | NUMBER(10,2) | CK: > 0 | Yes | Purchase cost per unit |
 
-### 2.4 CASHIER
+## 7. CUSTOMER
 
-Stores information about cashiers who process sales and payments.
+| Column | Data type | Key / constraint | Required | Meaning |
+|---|---|---|---|---|
+| customer_id | NUMBER | PK | Yes | Unique customer identifier |
+| customer_name | VARCHAR2(100) | — | Yes | Customer name |
+| phone | VARCHAR2(15) | UQ | Yes | Customer phone number |
+| email | VARCHAR2(100) | UQ | Yes | Customer email |
 
-| Attribute | Data type | Constraint | Description |
-|---|---|---|---|
-| cashier_id | NUMBER | PK | Unique cashier identifier |
-| phone | VARCHAR2(15) | UQ | Cashier phone number |
-| cashier_name | VARCHAR2(100) | NOT NULL | Cashier's name |
+## 8. SALES
 
-### 2.5 CUSTOMER
+| Column | Data type | Key / constraint | Required | Meaning |
+|---|---|---|---|---|
+| sale_id | NUMBER | PK | Yes | Unique sale identifier |
+| customer_id | NUMBER | FK → CUSTOMER.customer_id; SET NULL | No | Customer making the purchase; may be null if customer is deleted |
+| employee_id | NUMBER | FK → EMPLOYEE.employee_id | Yes | Employee responsible for the sale |
+| cashier_id | NUMBER | FK → CASHIER.cashier_id | Yes | Cashier processing the sale |
+| sale_date | DATE | — | Yes | Date of sale |
+| total_amount | NUMBER(10,2) | CK: > 0 | Yes | Total sale amount |
 
-Stores information about pharmacy customers.
+## 9. SALE_DETAILS
 
-| Attribute | Data type | Constraint | Description |
-|---|---|---|---|
-| customer_id | NUMBER | PK | Unique customer identifier |
-| phone | VARCHAR2(15) | UQ | Customer phone number |
-| email | VARCHAR2(100) | UQ | Customer email address |
-| customer_name | VARCHAR2(100) | NOT NULL | Customer's name |
+| Column | Data type | Key / constraint | Required | Meaning |
+|---|---|---|---|---|
+| sale_detail_id | NUMBER | PK | Yes | Unique sale-line identifier |
+| sale_id | NUMBER | FK → SALES.sale_id | Yes | Parent sale |
+| medicine_id | NUMBER | FK → MEDICINE.medicine_id | Yes | Medicine sold |
+| quantity | NUMBER | CK: > 0 | Yes | Quantity sold |
+| unit_price | NUMBER(10,2) | CK: > 0 | Yes | Selling price per unit at the time of sale |
 
-### 2.6 PURCHASE
+## 10. PAYMENT
 
-Stores medicine purchase transactions from suppliers.
+| Column | Data type | Key / constraint | Required | Meaning |
+|---|---|---|---|---|
+| payment_id | NUMBER | PK | Yes | Unique payment identifier |
+| sale_id | NUMBER | FK → SALES.sale_id | Yes | Sale associated with the payment |
+| amount | NUMBER(10,2) | CK: > 0 | Yes | Amount paid |
+| payment_method | VARCHAR2(20) | CK: CASH, MOBILE_MONEY, BANK_TRANSFER | Yes | Method used to pay |
+| payment_status | VARCHAR2(20) | CK: PAID, PENDING | Yes | Payment status |
+| payment_date | DATE | — | Yes | Payment date |
+| transaction_reference | VARCHAR2(50) | UQ | Yes | Unique payment transaction reference |
 
-| Attribute | Data type | Constraint | Description |
-|---|---|---|---|
-| purchase_id | NUMBER | PK | Unique purchase identifier |
-| supplier_id | NUMBER | FK | Supplier involved in the purchase |
-| employee_id | NUMBER | FK | Employee responsible for the purchase |
-| purchase_date | DATE | NOT NULL | Date of purchase |
-| total_amount | NUMBER(10,2) | CK: > 0 | Total purchase amount |
+## 11. Foreign-Key Relationships and Delete Rules
 
-### 2.7 PURCHASE_DETAILS
+| Parent table | Child table | Foreign key | Cardinality | Delete rule |
+|---|---|---|---|---|
+| SUPPLIER | MEDICINE | MEDICINE.supplier_id | 1 : 0..* | NO ACTION |
+| SUPPLIER | PURCHASE | PURCHASE.supplier_id | 1 : 0..* | NO ACTION |
+| EMPLOYEE | PURCHASE | PURCHASE.employee_id | 1 : 0..* | NO ACTION |
+| PURCHASE | PURCHASE_DETAILS | PURCHASE_DETAILS.purchase_id | 1 : 1..* | CASCADE |
+| MEDICINE | PURCHASE_DETAILS | PURCHASE_DETAILS.medicine_id | 1 : 0..* | NO ACTION |
+| CUSTOMER | SALES | SALES.customer_id | 1 : 0..* | SET NULL |
+| EMPLOYEE | SALES | SALES.employee_id | 1 : 0..* | NO ACTION |
+| CASHIER | SALES | SALES.cashier_id | 1 : 0..* | NO ACTION |
+| SALES | SALE_DETAILS | SALE_DETAILS.sale_id | 1 : 1..* | CASCADE |
+| MEDICINE | SALE_DETAILS | SALE_DETAILS.medicine_id | 1 : 0..* | NO ACTION |
+| SALES | PAYMENT | PAYMENT.sale_id | 1 : 0..* | CASCADE |
 
-Stores individual medicines included in each purchase.
+## 12. Design Notes
 
-| Attribute | Data type | Constraint | Description |
-|---|---|---|---|
-| purchase_detail_id | NUMBER | PK | Unique purchase-detail identifier |
-| purchase_id | NUMBER | FK | Related purchase |
-| medicine_id | NUMBER | FK | Purchased medicine |
-| quantity | NUMBER | CK: > 0 | Quantity purchased |
-| unit_cost | NUMBER(10,2) | CK: > 0 | Purchase cost per unit |
-
-### 2.8 SALES
-
-Stores pharmacy sales transactions.
-
-| Attribute | Data type | Constraint | Description |
-|---|---|---|---|
-| sale_id | NUMBER | PK | Unique sale identifier |
-| customer_id | NUMBER | FK, nullable | Customer associated with the sale |
-| employee_id | NUMBER | FK | Employee responsible for the sale |
-| cashier_id | NUMBER | FK | Cashier processing the sale |
-| sale_date | DATE | NOT NULL | Date of sale |
-| total_amount | NUMBER(10,2) | CK: > 0 | Total sale amount |
-
-**Note:** `customer_id` is nullable because the ERD specifies `ON DELETE SET NULL`.
-
-### 2.9 SALE_DETAILS
-
-Stores individual medicines included in each sale.
-
-| Attribute | Data type | Constraint | Description |
-|---|---|---|---|
-| sale_detail_id | NUMBER | PK | Unique sale-detail identifier |
-| sale_id | NUMBER | FK | Related sale |
-| medicine_id | NUMBER | FK | Medicine sold |
-| quantity | NUMBER | CK: > 0 | Quantity sold |
-| unit_price | NUMBER(10,2) | CK: > 0 | Selling price per unit at the time of sale |
-
-**Purpose:** This table connects SALES and MEDICINE. It resolves the many-to-many relationship between sales and medicines.
-
-### 2.10 PAYMENT
-
-Stores payment transactions associated with sales.
-
-| Attribute | Data type | Constraint | Description |
-|---|---|---|---|
-| payment_id | NUMBER | PK | Unique payment identifier |
-| sale_id | NUMBER | FK | Related sale |
-| amount | NUMBER(10,2) | CK: > 0 | Amount paid |
-| payment_method | VARCHAR2(20) | | Payment method |
-| payment_status | VARCHAR2(20) | | Payment result or status |
-| payment_date | DATE | | Date payment was made |
-| transaction_reference | VARCHAR2(50) | UQ | Unique payment transaction reference |
-
-Payment methods can include CASH, MOBILE_MONEY, and BANK_TRANSFER.
-
-Bank transfers are recorded through the PAYMENT table. A separate BANK table is not included in the final ERD.
-
-## 3. Primary Keys
-
-| Table | Primary key |
-|---|---|
-| SUPPLIER | supplier_id |
-| MEDICINE | medicine_id |
-| EMPLOYEE | employee_id |
-| CASHIER | cashier_id |
-| CUSTOMER | customer_id |
-| PURCHASE | purchase_id |
-| PURCHASE_DETAILS | purchase_detail_id |
-| SALES | sale_id |
-| SALE_DETAILS | sale_detail_id |
-| PAYMENT | payment_id |
-
-Each primary key uniquely identifies a record in its table.
-
-## 4. Foreign Keys and Referential Actions
-
-| Child table | Foreign key | Referenced table | Delete rule |
-|---|---|---|---|
-| MEDICINE | supplier_id | SUPPLIER | NO ACTION |
-| PURCHASE | supplier_id | SUPPLIER | NO ACTION |
-| PURCHASE | employee_id | EMPLOYEE | NO ACTION |
-| PURCHASE_DETAILS | purchase_id | PURCHASE | CASCADE |
-| PURCHASE_DETAILS | medicine_id | MEDICINE | NO ACTION |
-| SALES | customer_id | CUSTOMER | SET NULL |
-| SALES | employee_id | EMPLOYEE | NO ACTION |
-| SALES | cashier_id | CASHIER | NO ACTION |
-| SALE_DETAILS | sale_id | SALES | CASCADE |
-| SALE_DETAILS | medicine_id | MEDICINE | NO ACTION |
-| PAYMENT | sale_id | SALES | CASCADE |
-
-Foreign keys maintain relationships between tables and prevent invalid references.
-
-## 5. Unique Constraints
-
-| Table | Attribute | Purpose |
-|---|---|---|
-| SUPPLIER | phone | Prevent duplicate supplier phone numbers |
-| SUPPLIER | email | Prevent duplicate supplier email addresses |
-| MEDICINE | barcode | Ensure each medicine barcode is unique |
-| EMPLOYEE | phone | Prevent duplicate employee phone numbers |
-| CASHIER | phone | Prevent duplicate cashier phone numbers |
-| CUSTOMER | phone | Prevent duplicate customer phone numbers |
-| CUSTOMER | email | Prevent duplicate customer email addresses |
-| PAYMENT | transaction_reference | Prevent duplicate payment references |
-
-## 6. Check Constraints
-
-| Table | Attribute | Check condition |
-|---|---|---|
-| MEDICINE | unit_price | Greater than 0 |
-| MEDICINE | quantity_in_stock | Greater than or equal to 0 |
-| PURCHASE | total_amount | Greater than 0 |
-| PURCHASE_DETAILS | quantity | Greater than 0 |
-| PURCHASE_DETAILS | unit_cost | Greater than 0 |
-| SALES | total_amount | Greater than 0 |
-| SALE_DETAILS | quantity | Greater than 0 |
-| SALE_DETAILS | unit_price | Greater than 0 |
-| PAYMENT | amount | Greater than 0 |
-
-These constraints prevent invalid quantities and monetary values.
-
-## 7. Relationships and Cardinality
-
-| Relationship | Cardinality | Description |
-|---|---|---|
-| SUPPLIER – MEDICINE | 1:M | One supplier can supply many medicines. |
-| SUPPLIER – PURCHASE | 1:M | One supplier can be involved in many purchases. |
-| EMPLOYEE – PURCHASE | 1:M | One employee can handle many purchases. |
-| PURCHASE – PURCHASE_DETAILS | 1:M | One purchase can contain multiple medicine lines. |
-| MEDICINE – PURCHASE_DETAILS | 1:M | One medicine can appear in many purchase lines. |
-| CUSTOMER – SALES | 1:M | One customer can make many sales. |
-| EMPLOYEE – SALES | 1:M | One employee can be responsible for many sales. |
-| CASHIER – SALES | 1:M | One cashier can process many sales. |
-| SALES – SALE_DETAILS | 1:M | One sale can contain multiple medicine lines. |
-| MEDICINE – SALE_DETAILS | 1:M | One medicine can appear in many sale lines. |
-| SALES – PAYMENT | 1:M | One sale can have multiple payment records. |
-
-## 8. Important Design Notes
-
-1. `SALE_DETAILS` connects `SALES` and `MEDICINE` and stores the quantity and selling price for each medicine line.
-2. `PURCHASE_DETAILS` connects `PURCHASE` and `MEDICINE` and stores purchase quantities and costs.
-3. `SALES.customer_id` must allow NULL because its relationship uses SET NULL.
-4. `PAYMENT.sale_id` is not unique, allowing multiple payment records for one sale.
-5. `EMPLOYEE` and `CASHIER` are separate entities in the approved ERD.
-6. The `MEDICINE.supplier_id` identifies the preferred supplier, while `PURCHASE.supplier_id` records the supplier involved in a particular purchase.
-7. The final design does not include CATEGORY, BANK, PHARMACY, or DISTRICT tables.
-
-## 9. Conclusion
-
-The data dictionary documents all ten tables in the Pharmacy Management System. It defines their attributes, data types, keys, constraints, and relationships.
-
-It follows the final ERD and provides a reference for creating and implementing the relational database in Oracle.
+- CUSTOMER is optional on a sale because SALES.customer_id uses SET NULL.
+- EMPLOYEE and CASHIER are separate entities and must not be treated as interchangeable.
+- MEDICINE.supplier_id identifies the preferred supplier; PURCHASE.supplier_id identifies the supplier for a specific purchase.
+- PAYMENT.sale_id is not unique, so a sale can have multiple payment records.
+- BANK is not a separate entity. Bank transfers are represented by PAYMENT.payment_method = BANK_TRANSFER and the payment transaction reference.
+- PURCHASE_DETAILS and SALE_DETAILS resolve the many-to-many relationships between their transaction headers and MEDICINE.
+- The minimum-one detail requirement shown by 1..* is a business rule. A foreign key alone does not guarantee that every purchase or sale has at least one detail row; enforce it through application logic or an appropriate database mechanism.
+- The source CSV does not contain all fields needed for every table. In particular, purchase data and a separate responsible employee identifier require a separately documented source or clearly identified sample records.
