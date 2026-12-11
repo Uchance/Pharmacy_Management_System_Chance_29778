@@ -2,7 +2,7 @@
 
 ## 1. Introduction
 
-Normalization organizes data into related tables to reduce unnecessary duplication, prevent insertion, update and deletion anomalies, and maintain data integrity. The approved database design is organized to Third Normal Form (3NF).
+Normalization organizes data into related tables to reduce unnecessary duplication, prevent insertion, update and deletion anomalies, and maintain data integrity. The seven-table database design is organized to Third Normal Form (3NF).
 
 ## 2. Source Data and Unnormalized Form (UNF)
 
@@ -37,7 +37,6 @@ Sale header information is separated from medicine-line information:
 **SALES**
 - sale_id (PK)
 - customer_id (FK)
-- employee_id (FK)
 - cashier_id (FK)
 - sale_date
 - total_amount
@@ -51,48 +50,45 @@ Sale header information is separated from medicine-line information:
 
 The sale date and customer/cashier references describe the sale as a whole. The medicine, quantity and selling price describe an individual line. Separating them avoids repeating sale-header details for every medicine in a sale.
 
-The purchasing process is modeled in the same way through PURCHASE and PURCHASE_DETAILS.
-
 ## 5. Third Normal Form (3NF)
 
-A relation is in 3NF when it is in 2NF and non-key attributes depend on the key, the whole key, and nothing but the key. Descriptive details about suppliers, medicines, customers, employees and cashiers are stored in their own tables rather than repeated in transaction tables.
+A relation is in 3NF when it is in 2NF and non-key attributes depend on the key, the whole key, and nothing but the key. Descriptive details about suppliers, medicines, customers and cashiers are stored in their own tables rather than repeated in transaction tables.
 
-The approved 3NF design contains these ten tables:
+The final 3NF design contains these seven tables:
 
 1. **SUPPLIER** — supplier contact and address details.
-2. **MEDICINE** — medicine details and its preferred supplier.
-3. **EMPLOYEE** — employee details and role.
+2. **MEDICINE** — medicine details, associated supplier, stock quantity and expiry date.
+3. **CUSTOMER** — customer contact details.
 4. **CASHIER** — cashier details.
-5. **PURCHASE** — purchase header, supplier, responsible employee and date.
-6. **PURCHASE_DETAILS** — medicines and quantities in each purchase.
-7. **CUSTOMER** — customer contact details.
-8. **SALES** — sale header, customer, responsible employee, cashier and date.
-9. **SALE_DETAILS** — medicines and quantities in each sale.
-10. **PAYMENT** — payment amount, method, status, date and transaction reference.
+5. **SALES** — sale header, customer, cashier and date.
+6. **SALE_DETAILS** — medicines and quantities in each sale.
+7. **PAYMENT** — payment amount, method, status, date and transaction reference.
 
 The full attributes, data types, keys, constraints and relationships are documented in `DATA_DICTIONARY.md` and `relational_schema.md`.
 
-## 6. Many-to-Many Relationships
+## 6. Many-to-Many Relationship
 
-Two many-to-many relationships are resolved using junction/detail tables:
+The many-to-many relationship between SALES and MEDICINE is resolved using SALE_DETAILS. Each detail record identifies one medicine in one sale and records the quantity and selling price. A sale can contain multiple medicines, and a medicine can appear in many sales.
 
-- PURCHASE and MEDICINE are connected through PURCHASE_DETAILS.
-- SALES and MEDICINE are connected through SALE_DETAILS.
+## 7. Business-Process and Source-to-Model Scope
 
-Each detail table records the quantity and the applicable unit cost or selling price.
+The seven tables support the main process:
 
-## 7. Source-to-Model Limitations
+- CUSTOMER stores customer details.
+- CASHIER identifies the cashier who processes the sale and payment.
+- MEDICINE stores medicine details, stock quantity and expiry date for availability and stock checks.
+- SUPPLIER identifies the supplier associated with a medicine for replenishment.
+- SALES and SALE_DETAILS record the sale and its medicine lines.
+- PAYMENT records the payment method and status, including bank transfer.
 
-The raw CSV is primarily a sales dataset. It does not provide complete purchase transactions, a separate employee identifier for the responsible employee, or all payment attributes in the final design. Therefore:
+The bank/payment service is an external actor in the process, not a separate database table. Pharmacist and stock-manager activities are shown in the business process but their individual identities and actions are not recorded in this seven-table design.
 
-- PURCHASE and PURCHASE_DETAILS are part of the approved database design, but their records must come from a separately documented source or clearly identified sample data.
-- SALES.employee_id must not be populated by assuming that the source cashier_id is the employee_id. CASHIER and EMPLOYEE remain separate entities in the approved ERD.
-- The raw fields pharmacy_id, pharmacy_name, district, item category and bank_name are retained in the raw file. They are not separate entities or attributes in the approved ten-table ERD and are outside its current scope.
-- Missing sale dates and duplicate rows must be addressed in a documented cleaning step before loading.
-- The source file must not be silently changed during normalization.
+This scope does not include purchase orders, purchase details, stock-movement history, or a separate employee table. If the system later needs to track supplier orders or audit each stock change, those would require additional tables and a revised scope.
+
+The raw CSV also contains fields outside the seven-table design, including pharmacy and district details and item categories. These remain in the unchanged raw source file and are not automatically added as entities. Missing sale dates and duplicate rows must be addressed in a documented cleaning step before loading.
 
 The project owner confirms downloading the dataset from the cited Database Sample page. The current project CSV is a 600-row, 34-column extract/adaptation rather than the full dataset described on the source page. The source page states that its own datasets are released under CC0 1.0.
 
 ## 8. Benefits and Conclusion
 
-The 3NF design reduces repeated descriptive data, separates transaction headers from their line items, and uses primary and foreign keys to maintain relationships. It provides a consistent foundation for the Oracle implementation while documenting the limits of the available source data.
+The seven-table 3NF design reduces repeated descriptive data, separates sale headers from sale lines, and uses primary and foreign keys to maintain relationships. It stays focused on the business process currently in scope while preserving the raw dataset unchanged.
