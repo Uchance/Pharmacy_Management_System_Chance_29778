@@ -1,4 +1,5 @@
 /*
+  Name: Uwamahoro Chance
   File: 03_running_sales_total.sql
   Student ID: 29778
   Group: TUE
