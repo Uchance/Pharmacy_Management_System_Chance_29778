@@ -1,4 +1,5 @@
 /*
+  Name: Uwamahoro Chance
   File: 01_pkg_sales_spec.sql
   Package: PKG_SALES specification
   Student ID: 29778
