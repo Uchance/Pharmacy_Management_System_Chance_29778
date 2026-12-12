@@ -6,8 +6,21 @@
 -- Database: Oracle XE / TUE_29778_CHANCE_PHARM_DB
 
 -- One-time load after staging and cleaning. Do not rerun on populated tables.
--- Ten baseline suppliers existed before this run; the five CSV suppliers are added here.
+-- Reproducibility load: insert ten verified original suppliers, then five CSV suppliers.
+-- This is a one-time script for a clean schema; do not run on populated tables.
+-- Do not run 00_seed_existing_suppliers.sql separately when using this full script.
 SET SQLBLANKLINES ON
+INSERT INTO SUPPLIER(SUPPLIER_NAME,PHONE,EMAIL,ADDRESS)
+SELECT 'HealthPlus Suppliers','0788000001','healthplus@gmail.com','Kigali' FROM DUAL
+UNION ALL SELECT 'MedLife Ltd','0788000002','medlife@gmail.com','Huye' FROM DUAL
+UNION ALL SELECT 'Care Pharmaceuticals','0788000003','care@gmail.com','Musanze' FROM DUAL
+UNION ALL SELECT 'Prime Medical','0788000004','prime@gmail.com','Rubavu' FROM DUAL
+UNION ALL SELECT 'Wellness Distributors','0788000005','wellness@gmail.com','Kigali' FROM DUAL
+UNION ALL SELECT 'Global Medics','0788000006','global@gmail.com','Rwamagana' FROM DUAL
+UNION ALL SELECT 'LifeCare Supplies','0788000007','lifecare@gmail.com','Huye' FROM DUAL
+UNION ALL SELECT 'Trust Pharma','0788000008','trust@gmail.com','Kigali' FROM DUAL
+UNION ALL SELECT 'MediWorld Ltd','0788000009','mediworld@gmail.com','Rubavu' FROM DUAL
+UNION ALL SELECT 'AfriMed Supplies','0788000010','afrimed@gmail.com','Musanze' FROM DUAL;
 INSERT INTO SUPPLIER(SUPPLIER_NAME,PHONE,EMAIL,ADDRESS)
 SELECT 'Kigali Med Supplies','0000000001','sup001@example.invalid','Not Provided' FROM DUAL
 UNION ALL SELECT 'HealthLink Distributors','0000000002','sup002@example.invalid','Not Provided' FROM DUAL
