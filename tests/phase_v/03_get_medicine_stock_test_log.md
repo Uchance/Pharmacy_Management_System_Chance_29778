@@ -17,6 +17,7 @@
 | Test | Input | Expected result | Actual result | Status |
 |---|---|---|---|---|
 | Existing medicine | Medicine ID 20 | Return current stock (0) | Returned 0 | PASS |
+| Zero-stock lower boundary | Medicine ID 20 with stock 0 | Return numeric zero without raising an error | Expected 0; actual 0; `BOUNDARY TEST PASSED` | PASS |
 | Nonexistent medicine | Medicine ID 99999 | ORA-20061: Medicine ID was not found. | ORA-20061 returned | PASS |
 | Missing medicine ID | NULL | ORA-20060: Medicine ID is required. | ORA-20060 returned | PASS |
 
