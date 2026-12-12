@@ -1,5 +1,6 @@
 /*
   File: 05_medicine_stock_cursor.sql
+  Name: Uwamahoro Chance
   Student ID: 29778
   Group: TUE
   Project: Pharmacy Management System
