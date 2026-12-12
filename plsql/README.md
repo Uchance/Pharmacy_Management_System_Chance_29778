@@ -134,5 +134,5 @@ SQL scripts are numbered in dependency/order sequence and include the required s
 - [x] Four window-function analytics implemented and executed.
 - [x] Exception handling and savepoint-based rollback behavior implemented.
 - [ ] Capture and commit final screenshots.
-- [ ] Run and record one final consolidated object-validity query.
-- [ ] Review test-log coverage against every required normal, boundary and invalid-input test.
+- [x] Run and record the final consolidated object-validity query: 11 objects VALID; no rows in USER_ERRORS.
+- [ ] Complete any outstanding boundary cases and confirm every subprogram has normal, boundary and invalid-input evidence.
