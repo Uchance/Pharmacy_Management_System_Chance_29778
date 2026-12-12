@@ -107,7 +107,7 @@ Normal, invalid-input and selected boundary/error cases were executed for the pr
 - Invalid quantities and insufficient stock were rejected with application errors.
 - Payment recording returned a payment ID; invalid payment methods and duplicate payment attempts were rejected.
 - Restocking increased stock during the test; rollback restored the previous stock.
-- Function tests returned expected totals, stock, availability and payment status for the tested IDs; missing IDs and null/invalid inputs raised the expected application errors. `FN_CHECK_MEDICINE_AVAILABILITY` also passed the exact-stock boundary: temporary stock 5 and requested quantity 5 returned 1; rollback restored medicine 20 to stock 0, confirmed by a follow-up query.
+- Function tests returned expected totals, stock, availability and payment status for the tested IDs; `FN_GET_PAYMENT_STATUS` was verified for both `PAID` (sale 100038) and `PENDING` (sale 100103), while missing IDs and null/invalid inputs raised the expected application errors. `FN_CHECK_MEDICINE_AVAILABILITY` also passed the exact-stock boundary: temporary stock 5 and requested quantity 5 returned 1; rollback restored medicine 20 to stock 0, confirmed by a follow-up query.
 - Package functions returned the expected sale total and payment status; package restock was rolled back; invalid package inputs were rejected.
 - All four analytics scripts and the explicit-cursor report executed successfully.
 
