@@ -1,4 +1,5 @@
 /*
+  Name: Uwamahoro Chance
   File: 01_medicine_sales_ranking.sql
   Student ID: 29778
   Group: TUE
