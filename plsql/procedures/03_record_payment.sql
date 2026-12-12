@@ -1,4 +1,5 @@
 /*
+  Name: Uwamahoro Chance
   File: 03_record_payment.sql
   Procedure: PRC_RECORD_PAYMENT
   Student ID: 29778
