@@ -60,6 +60,6 @@ The source code, documentation, and project files are maintained in this GitHub 
 *This README will be updated as the project progresses through the remaining phases.*
 
 
-runnig database : 
-1. sqlplus CHANCE_ADMIN@//localhost:1521/tue_29778_chance_pharm_db
-2.pass : chance
+Running the database:
+1. Connect with `sqlplus CHANCE_ADMIN@//localhost:1521/TUE_29778_CHANCE_PHARM_DB`.
+2. Enter the password when SQL*Plus prompts you. Never store passwords in this repository.
