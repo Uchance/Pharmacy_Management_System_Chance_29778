@@ -62,7 +62,7 @@ The SALE_DETAILS table resolves the many-to-many relationship between SALES and 
 | MEDICINE_NAME | VARCHAR2(100) | No | NOT NULL | Medicine name. |
 | UNIT_PRICE | NUMBER(10,2) | No | CHECK > 0, NOT NULL | Price per unit. |
 | QUANTITY_IN_STOCK | NUMBER(10,0) | No | CHECK >= 0, DEFAULT 0 | Available stock quantity. |
-| EXPIRY_DATE | DATE | No | NOT NULL | Medicine expiry date. |
+| EXPIRY_DATE | DATE | Yes | Nullable | Expiry date when supplied; NULL when the source does not provide it. |
 
 ### 4.3 CUSTOMER
 
