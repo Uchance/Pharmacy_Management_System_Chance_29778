@@ -113,6 +113,21 @@ Normal, invalid-input and selected boundary/error cases were executed for the pr
 
 Test logs are stored under `tests/phase_v/`. The empty-sale boundary case for `FN_CALCULATE_SALE_TOTAL` was verified: a temporary sale with no detail rows returned zero, and rollback was confirmed by a follow-up count of zero. Test outputs must be recorded with expected and actual results; do not infer a passing case that was not executed. At least one rollback test demonstrates that a failed or deliberately reversed operation does not leave its tested changes in place.
 
+
+### Package-level successful sale test — 2026-12-12
+
+`PKG_SALES.CREATE_SALE` was tested with customer 22, cashier 2, medicine 20 (Paracetamol 500mg), and quantity 1. Medicine 20 had stock 0 and unit price 350 before the test. Inside a savepoint, stock was temporarily set to 1 and the package operation completed successfully.
+
+| Check | Expected | Actual | Result |
+|---|---:|---:|---|
+| Sale total | 350 | 350 | PASS |
+| Stock after sale | 0 | 0 | PASS |
+| Matching sale detail rows | 1 | 1 | PASS |
+| Sale rows after rollback | 0 | 0 | PASS |
+| Stock after rollback | 0 | 0 | PASS |
+
+The generated sale ID was 42. `ROLLBACK TO BEFORE_PACKAGE_CREATE_TEST` removed the temporary sale and detail and restored stock to 0. No test records were left behind. Full execution evidence is recorded in `tests/phase_v/08_package_create_sale_test_log.md`.
+
 ## Script headers and organization
 
 SQL scripts are numbered in dependency/order sequence and include the required student ID, group and project identification in their comment headers. Code is organized under:
