@@ -192,3 +192,9 @@ SQL scripts are numbered in dependency/order sequence and include the required s
 - Expected and received **ORA-20011: Quantity must be greater than zero.**
 - The exception was caught by the test block.
 - Evidence: [`tests/phase_v/17_package_add_sale_detail_invalid_quantity_test_log.md`](../tests/phase_v/17_package_add_sale_detail_invalid_quantity_test_log.md).
+
+### Package RECORD_PAYMENT invalid-method test
+- Called `PKG_SALES.RECORD_PAYMENT` for sale 25 using unsupported method `CHEQUE`.
+- Expected and received **ORA-20080: Invalid payment method. Use CASH, BANK_TRANSFER, or MOBILE_MONEY.**
+- The exception was caught by the test block.
+- Evidence: [`tests/phase_v/18_package_record_payment_invalid_method_test_log.md`](../tests/phase_v/18_package_record_payment_invalid_method_test_log.md).
