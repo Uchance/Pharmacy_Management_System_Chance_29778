@@ -1,0 +1,7 @@
+# Local Python environment and secrets
+.venv/
+venv/
+.env
+__pycache__/
+*.py[cod]
+.streamlit/secrets.toml
