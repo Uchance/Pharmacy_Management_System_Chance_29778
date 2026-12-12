@@ -163,3 +163,9 @@ SQL scripts are numbered in dependency/order sequence and include the required s
 - [x] Capture and commit final screenshots.
 - [x] Run and record the final consolidated object-validity query: 11 objects VALID; no rows in USER_ERRORS.
 - [ ] Complete the remaining boundary cases and confirm every subprogram has normal, boundary and invalid-input evidence. Completed function boundaries include the empty-sale case for `FN_CALCULATE_SALE_TOTAL` and the exact-stock case for `FN_CHECK_MEDICINE_AVAILABILITY`.
+
+### Package GET_PAYMENT_STATUS invalid-input test
+- Called `PKG_SALES.GET_PAYMENT_STATUS(999999)` for an ID without a payment record.
+- Expected and received **ORA-20071: No payment record was found for this sale.**
+- The exception was caught and displayed by the test block; the block completed successfully.
+- Evidence: [`tests/phase_v/13_package_get_payment_status_invalid_test_log.md`](../tests/phase_v/13_package_get_payment_status_invalid_test_log.md).
