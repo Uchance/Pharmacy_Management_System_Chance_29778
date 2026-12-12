@@ -1,4 +1,5 @@
 /*
+  Name: Uwamahoro Chance
   File: 04_cashier_performance_ranking.sql
   Student ID: 29778
   Group: TUE
