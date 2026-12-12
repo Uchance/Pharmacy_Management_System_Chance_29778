@@ -111,7 +111,7 @@ Normal, invalid-input and selected boundary/error cases were executed for the pr
 - Package functions returned the expected sale total and payment status; package restock was rolled back; invalid package inputs were rejected.
 - All four analytics scripts and the explicit-cursor report executed successfully.
 
-Test logs are stored under `tests/phase_v/`. The empty-sale boundary case for `FN_CALCULATE_SALE_TOTAL` has not been verified and is not claimed as passed. Test outputs must be recorded with expected and actual results; do not infer a passing case that was not executed. At least one rollback test demonstrates that a failed or deliberately reversed operation does not leave its tested changes in place.
+Test logs are stored under `tests/phase_v/`. The empty-sale boundary case for `FN_CALCULATE_SALE_TOTAL` was verified: a temporary sale with no detail rows returned zero, and rollback was confirmed by a follow-up count of zero. Test outputs must be recorded with expected and actual results; do not infer a passing case that was not executed. At least one rollback test demonstrates that a failed or deliberately reversed operation does not leave its tested changes in place.
 
 ## Script headers and organization
 
@@ -133,6 +133,6 @@ SQL scripts are numbered in dependency/order sequence and include the required s
 - [x] Explicit cursor and `BULK COLLECT` implemented and executed.
 - [x] Four window-function analytics implemented and executed.
 - [x] Exception handling and savepoint-based rollback behavior implemented.
-- [ ] Capture and commit final screenshots.
+- [x] Capture and commit final screenshots.
 - [x] Run and record the final consolidated object-validity query: 11 objects VALID; no rows in USER_ERRORS.
-- [ ] Complete any outstanding boundary cases and confirm every subprogram has normal, boundary and invalid-input evidence.
+- [ ] Complete the remaining boundary cases and confirm every subprogram has normal, boundary and invalid-input evidence. The empty-sale boundary case for `FN_CALCULATE_SALE_TOTAL` is now complete.
