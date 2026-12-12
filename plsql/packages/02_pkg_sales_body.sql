@@ -1,0 +1,143 @@
+/*
+  File: 02_pkg_sales_body.sql
+  Package: PKG_SALES body
+  Student ID: 29778
+  Group: TUE
+  Project: Pharmacy Management System
+  Database: TUE_29778_CHANCE_PHARM_DB
+
+  Public routines delegate to tested standalone PL/SQL objects.
+  The payment-method validator is private to this package.
+  No COMMIT is issued; transaction control remains with the caller.
+*/
+
+CREATE OR REPLACE PACKAGE BODY PKG_SALES AS
+
+    PROCEDURE VALIDATE_PAYMENT_METHOD (
+        P_PAYMENT_METHOD IN PAYMENT.PAYMENT_METHOD%TYPE
+    )
+    IS
+        V_METHOD PAYMENT.PAYMENT_METHOD%TYPE;
+    BEGIN
+        V_METHOD := UPPER(TRIM(P_PAYMENT_METHOD));
+
+        IF V_METHOD IS NULL
+           OR V_METHOD NOT IN ('CASH', 'BANK_TRANSFER', 'MOBILE_MONEY')
+        THEN
+            RAISE_APPLICATION_ERROR(
+                -20080,
+                'Invalid payment method. Use CASH, BANK_TRANSFER, or MOBILE_MONEY.'
+            );
+        END IF;
+    EXCEPTION
+        WHEN VALUE_ERROR THEN
+            RAISE_APPLICATION_ERROR(-20081, 'Invalid payment method value.');
+        WHEN OTHERS THEN
+            RAISE;
+    END VALIDATE_PAYMENT_METHOD;
+
+
+    PROCEDURE CREATE_SALE (
+        P_CUSTOMER_ID IN SALES.CUSTOMER_ID%TYPE,
+        P_CASHIER_ID  IN SALES.CASHIER_ID%TYPE,
+        P_MEDICINE_ID IN SALE_DETAILS.MEDICINE_ID%TYPE,
+        P_QUANTITY    IN SALE_DETAILS.QUANTITY%TYPE,
+        P_SALE_ID     OUT SALES.SALE_ID%TYPE
+    )
+    IS
+    BEGIN
+        PRC_CREATE_SALE(
+            P_CUSTOMER_ID,
+            P_CASHIER_ID,
+            P_MEDICINE_ID,
+            P_QUANTITY,
+            P_SALE_ID
+        );
+    EXCEPTION
+        WHEN OTHERS THEN
+            RAISE;
+    END CREATE_SALE;
+
+
+    PROCEDURE ADD_SALE_DETAIL (
+        P_SALE_ID     IN SALES.SALE_ID%TYPE,
+        P_MEDICINE_ID IN SALE_DETAILS.MEDICINE_ID%TYPE,
+        P_QUANTITY    IN SALE_DETAILS.QUANTITY%TYPE
+    )
+    IS
+    BEGIN
+        PRC_ADD_SALE_DETAIL(P_SALE_ID, P_MEDICINE_ID, P_QUANTITY);
+    EXCEPTION
+        WHEN OTHERS THEN
+            RAISE;
+    END ADD_SALE_DETAIL;
+
+
+    PROCEDURE RECORD_PAYMENT (
+        P_SALE_ID         IN PAYMENT.SALE_ID%TYPE,
+        P_PAYMENT_METHOD  IN PAYMENT.PAYMENT_METHOD%TYPE,
+        P_TRANSACTION_REF IN PAYMENT.TRANSACTION_REF%TYPE,
+        P_PAYMENT_ID      OUT PAYMENT.PAYMENT_ID%TYPE
+    )
+    IS
+    BEGIN
+        VALIDATE_PAYMENT_METHOD(P_PAYMENT_METHOD);
+        PRC_RECORD_PAYMENT(
+            P_SALE_ID,
+            P_PAYMENT_METHOD,
+            P_TRANSACTION_REF,
+            P_PAYMENT_ID
+        );
+    EXCEPTION
+        WHEN OTHERS THEN
+            RAISE;
+    END RECORD_PAYMENT;
+
+
+    PROCEDURE RESTOCK_MEDICINE (
+        P_MEDICINE_ID      IN MEDICINE.MEDICINE_ID%TYPE,
+        P_RESTOCK_QUANTITY IN MEDICINE.QUANTITY_IN_STOCK%TYPE,
+        P_UPDATED_STOCK    OUT MEDICINE.QUANTITY_IN_STOCK%TYPE
+    )
+    IS
+    BEGIN
+        PRC_RESTOCK_MEDICINE(
+            P_MEDICINE_ID,
+            P_RESTOCK_QUANTITY,
+            P_UPDATED_STOCK
+        );
+    EXCEPTION
+        WHEN OTHERS THEN
+            RAISE;
+    END RESTOCK_MEDICINE;
+
+
+    FUNCTION GET_SALE_TOTAL (
+        P_SALE_ID IN SALES.SALE_ID%TYPE
+    ) RETURN NUMBER
+    IS
+        V_TOTAL NUMBER;
+    BEGIN
+        V_TOTAL := FN_CALCULATE_SALE_TOTAL(P_SALE_ID);
+        RETURN V_TOTAL;
+    EXCEPTION
+        WHEN OTHERS THEN
+            RAISE;
+    END GET_SALE_TOTAL;
+
+
+    FUNCTION GET_PAYMENT_STATUS (
+        P_SALE_ID IN PAYMENT.SALE_ID%TYPE
+    ) RETURN PAYMENT.PAYMENT_STATUS%TYPE
+    IS
+        V_STATUS PAYMENT.PAYMENT_STATUS%TYPE;
+    BEGIN
+        V_STATUS := FN_GET_PAYMENT_STATUS(P_SALE_ID);
+        RETURN V_STATUS;
+    EXCEPTION
+        WHEN OTHERS THEN
+            RAISE;
+    END GET_PAYMENT_STATUS;
+
+END PKG_SALES;
+/
