@@ -16,6 +16,7 @@
 - [x] Staging DDL/import instructions: database/dml/05_staging_load.sql.
 - [x] SQL*Loader control file: database/dml/load_pharmacy.ctl.
 - [x] Cleaning: database/dml/06_clean.sql.
+- [x] Original supplier seed data: database/dml/00_seed_existing_suppliers.sql.
 - [x] Main-table load: database/dml/07_load_tables.sql.
 - [x] Constraint tests: database/tests/08_constraint_tests.sql.
 - [x] Delete-rule tests: database/tests/09_cascade_tests.sql.
