@@ -34,8 +34,8 @@ Pharmacy operations depend on accurate records of medicines, sales, payments, su
 
 - **Source:** [Pharmacy Sample Database](https://databasesample.com/datasets/pharmacy-sample-database)
 - **Licence:** CC0 1.0 Public Domain, as stated by the dataset provider and recorded in the dataset card.
-- **Project raw file:** [pharmacy_management_dataset.csv](Data/Raw/pharmacy_management_dataset.csv)
-- **Dataset card:** [Dataset_Card.md](Data/Raw/Dataset_Card.md)
+- **Project raw file:** [pharmacy_management_dataset.csv](data/raw/pharmacy_management_dataset.csv)
+- **Dataset card:** [dataset_card.md](data/raw/dataset_card.md)
 - **Size:** 171,394 bytes; 600 data records; 34 columns.
 - **Record meaning:** One pharmacy sale record, with up to three medicine-item groups represented in the source row.
 
@@ -50,7 +50,7 @@ The modeled process covers a customer requesting medicine, pharmacist verificati
 **Modeling tool:** Lucidchart.
 
 - [Open the published BPMN / business-process diagram](https://lucid.app/lucidchart/aef4b385-84f8-42f5-95aa-d7b96af15c2a/edit?viewport_loc=-510%2C-3093%2C1765%2C859%2C0_0&invitationId=inv_3cd323df-fc41-43ce-bddb-dc41315d385e)
-- [Business-process PDF in the repository](Docs/Business_process/Business_process_diagram.pdf)
+- [Business-process PDF in the repository](docs/Business_process/Business_process_diagram.pdf)
 
 ## 4. Database design
 
@@ -69,7 +69,7 @@ The `SALE_DETAILS` table resolves the many-to-many relationship between sales an
 - [ERD image](docs/design/erd.png)
 - [Editable ERD source](docs/design/erd.drawio)
 - [Data dictionary](docs/design/data_dictionary.md)
-- [Relational schema and normalization notes](docs/design/relational_schema.md)
+- [Relational schema](docs/design/relational_schema.md)\n- [Normalization notes](docs/design/normalization.md)
 
 ## 5. Oracle environment
 
@@ -166,17 +166,17 @@ The detailed pipeline diagram is a Phase VII deliverable and will be stored at `
 
 | Location | Contents |
 |---|---|
-| `Data/Raw/` | Original CSV dataset and dataset card |
-| `Docs/Research/` | Research log and references |
-| `Docs/Business_process/` | Business-process PDF |
+| `data/raw/` | Canonical raw CSV dataset and dataset card (original copies retained in `Data/Raw/`) |
+| `docs/research/` and `docs/proposal/` | Research log and project proposal (original copies retained under `Docs/Research/`) |
+| `docs/business_process/` | Phase VII business-process documentation location; published PDF remains in `docs/Business_process/` |
 | `docs/design/` | ERD, relational schema, and data dictionary |
 | `database/setup/` | PDB, user, tablespace, archive/log, and verification scripts |
 | `database/ddl/` | Tables, constraints, indexes, and views |
 | `database/dml/` | Staging, cleaning, and loading scripts |
-| `plsql/` | Procedures, functions, packages, and analytics |
+| `plsql/` | Procedures, functions, packages, analytics, and trigger source location |
 | `queries/` | Reporting and phase evidence queries |
 | `tests/` and `screenshots/` | Test and implementation evidence |
-| `docs/` | Phase reports and evidence checklists |
+| `docs/` | Design, reports, evidence, pipeline, and presentation documentation |\n| `innovation/` | Streamlit dashboard implementation and instructions (Phase VII Task 2) |\n| `trace/` | SQL Trace and TKPROF output evidence |
 
 ## 13. Selected references (APA style)
 
