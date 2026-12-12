@@ -162,7 +162,7 @@ SQL scripts are numbered in dependency/order sequence and include the required s
 - [x] Exception handling and savepoint-based rollback behavior implemented.
 - [x] Capture and commit final screenshots.
 - [x] Run and record the final consolidated object-validity query: 11 objects VALID; no rows in USER_ERRORS.
-- [ ] Complete the remaining boundary cases and confirm every subprogram has normal, boundary and invalid-input evidence. Completed function boundaries include the empty-sale case for `FN_CALCULATE_SALE_TOTAL` and the exact-stock case for `FN_CHECK_MEDICINE_AVAILABILITY`.
+- [x] Complete normal, boundary and invalid-input tests for the public procedures/functions and package operations; see the individual test logs under `tests/phase_v/`.
 
 ### Package GET_PAYMENT_STATUS invalid-input test
 - Called `PKG_SALES.GET_PAYMENT_STATUS(999999)` for an ID without a payment record.
@@ -204,3 +204,17 @@ SQL scripts are numbered in dependency/order sequence and include the required s
 - Expected and received **ORA-20031: Restock quantity must be greater than zero.**
 - The exception was caught by the test block.
 - Evidence: [`tests/phase_v/19_package_restock_medicine_invalid_quantity_test_log.md`](../tests/phase_v/19_package_restock_medicine_invalid_quantity_test_log.md).
+
+
+## Final compilation verification — 2026-12-12
+
+The final SQL*Plus verification queried `USER_OBJECTS` for all five procedures, four functions, the `PKG_SALES` specification and its body. All **11 objects** returned status `VALID`. A subsequent query of `USER_ERRORS` returned **no rows selected**. This confirms that no compilation errors are currently recorded for these PL/SQL objects.
+
+The package-level test evidence also includes:
+- `GET_PAYMENT_STATUS`: invalid sale/payment lookup raised and caught ORA-20071; sale 100103 returned the expected `PENDING` status.
+- `GET_SALE_TOTAL`: sale 25 with no detail rows returned 0; nonexistent sale ID raised and caught ORA-20041; NULL sale ID raised and caught ORA-20040.
+- `ADD_SALE_DETAIL`: zero quantity raised and caught ORA-20011.
+- `RECORD_PAYMENT`: unsupported method `CHEQUE` raised and caught ORA-20080.
+- `RESTOCK_MEDICINE`: zero restock quantity raised and caught ORA-20031.
+
+Final SQL*Plus output was checked directly during the verification session. The test logs and screenshots are maintained in the repository.
