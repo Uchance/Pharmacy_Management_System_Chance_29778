@@ -183,9 +183,11 @@ try:
         st.subheader("Cashier performance")
         cashiers = query_df(
             """
-            SELECT CASHIER_ID, CASHIER_NAME, NUMBER_OF_SALES, TOTAL_SALES_AMOUNT
+            SELECT CASHIER_ID, CASHIER_NAME,
+                   TOTAL_SALES AS NUMBER_OF_SALES,
+                   TOTAL_REVENUE AS TOTAL_SALES_AMOUNT
             FROM VW_SALES_SUMMARY
-            ORDER BY TOTAL_SALES_AMOUNT DESC, CASHIER_ID
+            ORDER BY TOTAL_REVENUE DESC, CASHIER_ID
             """
         )
         st.dataframe(cashiers, use_container_width=True, hide_index=True)
