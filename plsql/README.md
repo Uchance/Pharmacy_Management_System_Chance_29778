@@ -169,3 +169,8 @@ SQL scripts are numbered in dependency/order sequence and include the required s
 - Expected and received **ORA-20071: No payment record was found for this sale.**
 - The exception was caught and displayed by the test block; the block completed successfully.
 - Evidence: [`tests/phase_v/13_package_get_payment_status_invalid_test_log.md`](../tests/phase_v/13_package_get_payment_status_invalid_test_log.md).
+
+### Package GET_PAYMENT_STATUS pending-status test
+- Called `PKG_SALES.GET_PAYMENT_STATUS(100103)` for a sale with a PENDING payment.
+- Expected and received **PENDING**.
+- Evidence: [`tests/phase_v/14_package_get_payment_status_pending_test_log.md`](../tests/phase_v/14_package_get_payment_status_pending_test_log.md).
