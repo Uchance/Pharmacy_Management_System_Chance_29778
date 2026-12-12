@@ -1,0 +1,37 @@
+/*
+  File: 04_cashier_performance_ranking.sql
+  Student ID: 29778
+  Group: TUE
+  Project: Pharmacy Management System
+  Purpose: Rank cashiers by total sales revenue and sales volume.
+*/
+
+SET PAGESIZE 100;
+SET LINESIZE 180;
+
+WITH CASHIER_TOTALS AS (
+    SELECT
+        C.CASHIER_ID,
+        C.CASHIER_NAME,
+        COUNT(S.SALE_ID) AS NUMBER_OF_SALES,
+        NVL(SUM(S.TOTAL_AMOUNT), 0) AS TOTAL_REVENUE
+    FROM CASHIER C
+    LEFT JOIN SALES S
+        ON S.CASHIER_ID = C.CASHIER_ID
+    GROUP BY
+        C.CASHIER_ID,
+        C.CASHIER_NAME
+)
+SELECT
+    CASHIER_ID,
+    CASHIER_NAME,
+    NUMBER_OF_SALES,
+    TOTAL_REVENUE,
+    DENSE_RANK() OVER (
+        ORDER BY TOTAL_REVENUE DESC
+    ) AS REVENUE_RANK,
+    ROW_NUMBER() OVER (
+        ORDER BY TOTAL_REVENUE DESC, CASHIER_ID
+    ) AS PERFORMANCE_POSITION
+FROM CASHIER_TOTALS
+ORDER BY PERFORMANCE_POSITION;
