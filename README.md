@@ -133,9 +133,9 @@ The current enforcement scope is limited to the tables covered by the implemente
 
 ## 8. Phase VII innovation: interactive dashboard interface
 
-The planned innovation is an **Oracle-connected Streamlit Pharmacy Dashboard** with a graphical user interface. It is intended to present selected sales and payment summaries, medicine and stock information available in the schema, recent transaction records, and audit events in a clear interface.
+The innovation is an **Oracle-connected Streamlit Pharmacy Dashboard** with a graphical user interface. The source application is in [innovation/app.py](innovation/app.py), with dependencies in [innovation/requirements.txt](innovation/requirements.txt), setup instructions in [innovation/README.md](innovation/README.md), and a least-privilege account script in [innovation/setup_dashboard_user.sql](innovation/setup_dashboard_user.sql).
 
-The dashboard will connect to the user's own Oracle PDB. It is a monitoring and presentation layer: business rules remain in Oracle PL/SQL and triggers, and the interface must not bypass database permissions or controls. The implementation, connection instructions, screenshots, and live demonstration evidence will be added under `innovation/` as Phase VII Task 2 is completed. This section describes the selected innovation, not a claim that the dashboard is already built.
+The dashboard is designed to display live sales summaries and trends, cashier performance, medicine stock, top-selling medicines, and recent sale details. It uses a dedicated read-only `PHARM_DASHBOARD` account and confirms that the connected PDB is `TUE_29778_CHANCE_PHARM_DB`. It exposes no transaction-writing controls and does not access the audit log. Business rules remain in Oracle PL/SQL and triggers. The source is committed; successful live connection and screenshot evidence must still be completed on the local Oracle installation.
 
 ## 9. Data pipeline
 
@@ -176,7 +176,7 @@ The detailed pipeline diagram is a Phase VII deliverable and will be stored at `
 | `plsql/` | Procedures, functions, packages, analytics, and trigger source location |
 | `queries/` | Reporting and phase evidence queries |
 | `tests/` and `screenshots/` | Test and implementation evidence |
-| `docs/` | Design, reports, evidence, pipeline, and presentation documentation |\n| `innovation/` | Streamlit dashboard implementation and instructions (Phase VII Task 2) |\n| `trace/` | SQL Trace and TKPROF output evidence |
+| `docs/` | Design, reports, evidence, pipeline, and presentation documentation |\n| `innovation/` | Streamlit dashboard source, setup, dependencies, and instructions |\n| `trace/` | SQL Trace and TKPROF output evidence |
 
 ## 13. Selected references (APA style)
 
