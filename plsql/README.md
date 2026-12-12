@@ -174,3 +174,9 @@ SQL scripts are numbered in dependency/order sequence and include the required s
 - Called `PKG_SALES.GET_PAYMENT_STATUS(100103)` for a sale with a PENDING payment.
 - Expected and received **PENDING**.
 - Evidence: [`tests/phase_v/14_package_get_payment_status_pending_test_log.md`](../tests/phase_v/14_package_get_payment_status_pending_test_log.md).
+
+### Package GET_SALE_TOTAL invalid-input test
+- Called `PKG_SALES.GET_SALE_TOTAL(999999)` using a nonexistent sale ID.
+- Expected and received **ORA-20041: Sale ID was not found.**
+- The exception was caught by the test block.
+- Evidence: [`tests/phase_v/15_package_get_sale_total_invalid_test_log.md`](../tests/phase_v/15_package_get_sale_total_invalid_test_log.md).
