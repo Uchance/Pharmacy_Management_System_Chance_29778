@@ -44,7 +44,7 @@ The package specification and body both compiled as `VALID`. Its public operatio
 
 ### Explicit cursor and bulk processing
 
-`PRC_REPORT_MEDICINE_STOCK` uses an explicit cursor, fetches batches with `BULK COLLECT ... LIMIT 5`, reports each medicine and closes the cursor. It executed successfully and displayed all 12 medicines present in the test database.
+`PRC_REPORT_MEDICINE_STOCK` uses an explicit cursor, fetches batches with `BULK COLLECT ... LIMIT 5`, reports each medicine and closes the cursor. It executed successfully and displayed all 12 medicines present in the test database. A repeat run verified the `BULK COLLECT LIMIT 5` batch boundary: 12 rows were returned across batches of 5, 5 and 2, followed by the terminating empty fetch.
 
 ### Window-function analytics
 
@@ -107,7 +107,7 @@ Normal, invalid-input and selected boundary/error cases were executed for the pr
 - Invalid quantities and insufficient stock were rejected with application errors.
 - Payment recording returned a payment ID; invalid payment methods and duplicate payment attempts were rejected. The optional-reference boundary also passed: sale 25 accepted a CASH payment of 100 with a NULL transaction reference (payment ID 581), and rollback was verified by a follow-up count of zero.
 - Restocking increased stock during the test; rollback restored the previous stock. The one-unit boundary passed for medicine 20: stock increased from 0 to 1, the OUT parameter returned 1, and rollback restored stock to 0.
-- Function tests returned expected totals, stock, availability and payment status for the tested IDs; `FN_GET_PAYMENT_STATUS` was verified for both `PAID` (sale 100038) and `PENDING` (sale 100103), while missing IDs and null/invalid inputs raised the expected application errors. `FN_CHECK_MEDICINE_AVAILABILITY` also passed the exact-stock boundary: temporary stock 5 and requested quantity 5 returned 1; rollback restored medicine 20 to stock 0, confirmed by a follow-up query.
+- Function tests returned expected totals, stock, availability and payment status for the tested IDs; `FN_GET_PAYMENT_STATUS` was verified for both `PAID` (sale 100038) and `PENDING` (sale 100103), while missing IDs and null/invalid inputs raised the expected application errors. The PENDING-status boundary check explicitly compared the returned value with `PENDING` and passed. `FN_GET_MEDICINE_STOCK(20)` also passed a zero-stock lower-boundary check, returning 0 as expected. `FN_CHECK_MEDICINE_AVAILABILITY` also passed the exact-stock boundary: temporary stock 5 and requested quantity 5 returned 1; rollback restored medicine 20 to stock 0, confirmed by a follow-up query.
 - Package functions returned the expected sale total and payment status; package restock was rolled back; invalid package inputs were rejected.
 - All four analytics scripts and the explicit-cursor report executed successfully.
 
