@@ -186,3 +186,9 @@ SQL scripts are numbered in dependency/order sequence and include the required s
 - Expected and received **ORA-20040: Sale ID is required.**
 - The exception was caught by the test block.
 - Evidence: [`tests/phase_v/16_package_get_sale_total_null_test_log.md`](../tests/phase_v/16_package_get_sale_total_null_test_log.md).
+
+### Package ADD_SALE_DETAIL invalid-quantity test
+- Called `PKG_SALES.ADD_SALE_DETAIL` for sale 25 and medicine 20 with quantity `0`.
+- Expected and received **ORA-20011: Quantity must be greater than zero.**
+- The exception was caught by the test block.
+- Evidence: [`tests/phase_v/17_package_add_sale_detail_invalid_quantity_test_log.md`](../tests/phase_v/17_package_add_sale_detail_invalid_quantity_test_log.md).
