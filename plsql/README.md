@@ -1,94 +1,138 @@
 # Phase V — PL/SQL Development
 
-**Name:** Uwamahoro Chance  
 **Student ID:** 29778  
 **Group:** TUE  
 **Project:** Pharmacy Management System  
 **Database:** Oracle XE / `TUE_29778_CHANCE_PHARM_DB`
 
-## Purpose and scope
+## Scope
 
-This phase implements database-side business logic on the seven Phase IV tables: `SUPPLIER`, `MEDICINE`, `CUSTOMER`, `CASHIER`, `SALES`, `SALE_DETAILS`, and `PAYMENT`. The existing schema is retained; Phase V does not create a second database or replace the Phase IV tables.
+Phase V adds PL/SQL business logic and analytical queries to the existing Phase IV schema. It uses these seven tables: `SUPPLIER`, `MEDICINE`, `CUSTOMER`, `CASHIER`, `SALES`, `SALE_DETAILS`, and `PAYMENT`. It does not create a replacement database or duplicate the Phase IV tables.
 
-## Planned PL/SQL components
+## Implemented components
 
-The following is the implementation plan. Each object will be added as a separately numbered script and tested before the next component is accepted.
+### Procedures
 
-### Procedures (3–5)
+| Script | Procedure | Purpose | Key behavior |
+|---|---|---|---|
+| `01_create_sale.sql` | `PRC_CREATE_SALE` | Creates a sale and its initial detail | Validates customer, cashier, quantity and stock; returns sale ID; updates stock |
+| `02_add_sale_detail.sql` | `PRC_ADD_SALE_DETAIL` | Adds a medicine to an existing sale | Checks sale, medicine, duplicate detail and stock; updates detail, stock and sale total |
+| `03_record_payment.sql` | `PRC_RECORD_PAYMENT` | Records a sale payment | Validates payment method and transaction reference; returns payment ID |
+| `04_restock_medicine.sql` | `PRC_RESTOCK_MEDICINE` | Increases medicine stock | Validates input and medicine; returns updated stock |
+| `05_medicine_stock_cursor.sql` | `PRC_REPORT_MEDICINE_STOCK` | Reports stock for multiple medicines | Uses an explicit cursor and `BULK COLLECT` with a fetch limit |
 
-1. **Create a sale** — create a sale header for a customer (optional) and cashier; use `OUT` to return the generated sale ID and `IN` parameters for the related IDs.
-2. **Add a sale detail** — add a medicine and quantity to a sale; use `IN` parameters and an `OUT` parameter for the generated detail ID. Validate availability and adjust stock as one logical operation.
-3. **Record a payment** — record payment method, amount, status and optional transaction reference for a sale.
-4. **Restock medicine** — increase a medicine's stock quantity; use an `IN OUT` parameter where appropriate to return the resulting stock level.
+All five procedures were compiled and reported `VALID`. They use savepoints and exception handling for their operations and do not issue a `COMMIT`; the calling program controls the final transaction decision.
 
-### Functions (3–5)
+### Functions
 
-1. **Calculate sale total** — return the sum of `QUANTITY * UNIT_PRICE` for a sale's details.
-2. **Check medicine availability** — return whether the requested quantity can be fulfilled from `MEDICINE.QUANTITY_IN_STOCK`.
-3. **Get medicine stock** — return the current stock quantity for a medicine.
-4. **Get payment status** — look up the payment status for a sale.
+| Script | Function | Purpose |
+|---|---|---|
+| `01_calculate_sale_total.sql` | `FN_CALCULATE_SALE_TOTAL` | Calculates a sale total from its details |
+| `02_check_medicine_availability.sql` | `FN_CHECK_MEDICINE_AVAILABILITY` | Checks whether available stock meets a requested quantity |
+| `03_get_medicine_stock.sql` | `FN_GET_MEDICINE_STOCK` | Returns current stock for a medicine |
+| `04_get_payment_status.sql` | `FN_GET_PAYMENT_STATUS` | Returns the payment status for a sale |
 
-Functions will be called by procedures and reporting/validation queries where their use is appropriate. Functions used in SQL will avoid side effects.
+All four functions were compiled and reported `VALID`. They are read-only lookups/calculations and use column-anchored types such as `%TYPE`.
 
 ### Package
 
-A sales-and-payment package will group the related public procedures and functions. A private helper in the package body will perform an internal validation/calculation that should not be callable directly by other users. The package specification will expose only the operations needed by callers.
+- Specification: `packages/01_pkg_sales_spec.sql`
+- Body: `packages/02_pkg_sales_body.sql`
+- Package: `PKG_SALES`
+
+The package specification and body both compiled as `VALID`. Its public operations include sale creation, adding sale details, recording payments, restocking, retrieving sale totals and retrieving payment status. The body contains a private payment-method validation helper that is not exposed in the package specification.
 
 ### Explicit cursor and bulk processing
 
-An explicit cursor will process multiple sale details for a sale or a selected batch of sales. The implementation will use `BULK COLLECT` and/or `FORALL` where suitable to reduce row-by-row context switching. Stock availability and transaction consistency will be checked before changes are committed by the calling program.
+`PRC_REPORT_MEDICINE_STOCK` uses an explicit cursor, fetches batches with `BULK COLLECT ... LIMIT 5`, reports each medicine and closes the cursor. It executed successfully and displayed all 12 medicines present in the test database.
 
-### Window-function analytics (3–5)
+### Window-function analytics
 
-The analytics directory will contain independently runnable queries with the business question and interpretation documented:
+| Script | Business question | Analytic functions |
+|---|---|---|
+| `01_medicine_sales_ranking.sql` | Which medicines lead in units sold and revenue? | `RANK()`, `DENSE_RANK()` |
+| `02_monthly_sales_trend.sql` | How does each month's revenue compare with the previous month? | `LAG()` |
+| `03_running_sales_total.sql` | How does cumulative sales revenue build over time? | `SUM() OVER (...)` |
+| `04_cashier_performance_ranking.sql` | How do cashiers compare by sales revenue and sales count? | `DENSE_RANK()`, `ROW_NUMBER()` |
 
-1. Rank medicines by quantity sold using `RANK` or `DENSE_RANK`.
-2. Compare each sale with the previous sale using `LAG`.
-3. Calculate a running sales total using `SUM(...) OVER (...)`.
-4. Rank cashier sales performance using an analytic ranking function.
-
-### Exception handling
-
-Every procedure and function will handle relevant predefined Oracle exceptions (for example, `NO_DATA_FOUND`, `TOO_MANY_ROWS`, and `DUP_VAL_ON_INDEX`) and use clearly named application errors for business-rule failures. Error messages will identify the failed operation without exposing credentials or sensitive information. Unexpected errors will be re-raised or translated without silently hiding the failure.
+All four analytics scripts were executed successfully. Observed results included Paracetamol 500mg leading in units sold, Salbutamol Inhaler leading in revenue, June having the highest monthly revenue in the returned period, and Cashier 06 ranking first by recorded revenue. December's monthly result contains only one sale, so it should be interpreted cautiously.
 
 ## Design questions
 
-### 1. Which business problem does each procedure and function solve, and why should that logic live in the database rather than in the application?
+### 1. What business problem does each procedure/function solve, and why should the logic live in the database?
 
-The sale procedures protect the consistency of sale headers, sale details, medicine stock and payments. The functions centralize calculations and lookups such as sale totals, stock availability and payment status. Keeping these rules in the database makes them reusable by any application or reporting client connected to this schema and places validation close to the data it protects.
+The sale procedures coordinate sale headers, details, stock and payments while enforcing business rules close to the data. The restock procedure updates inventory in a controlled way, and the cursor procedure reports stock across medicines. The functions centralize sale-total calculation, stock checks, stock lookup and payment-status lookup. Database-side logic can be reused by different application clients and reduces the risk of inconsistent validation.
 
-### 2. How will your code keep working if the data type or size of a column changes later?
+### 2. How will the code survive compatible column datatype or size changes?
 
-Use `%TYPE` for variables and parameters tied to table columns and `%ROWTYPE` for records representing table rows. This reduces duplicated datatype declarations and allows declarations to follow compatible schema changes. Avoid hard-coding column lengths or numeric precision in PL/SQL declarations when a table column can supply the type.
+Parameters and variables use column-anchored declarations such as `SALES.SALE_ID%TYPE` and `MEDICINE.QUANTITY_IN_STOCK%TYPE`. This avoids repeating column datatypes and sizes in PL/SQL declarations. A schema change can still require recompilation and review if it changes meaning or compatibility.
 
-### 3. Which values in your code might change in the future, and how will you avoid writing them directly into the code?
+### 3. Which values might change, and how is hardcoding avoided?
 
-Medicine IDs, sale IDs, cashier IDs, quantities, prices, payment amounts, dates and transaction references will be supplied as parameters or retrieved from the database. Business thresholds and allowed payment/status values should be centralized and, if administrators need to change them without redeployment, moved to controlled configuration/reference data rather than scattered through program code. The current Phase IV schema has no separate configuration table, so this phase will not pretend one already exists.
+IDs, quantities and transaction references are supplied as parameters or retrieved from tables. Prices and totals are read from sale-detail data rather than duplicated as constants. Payment methods are validated centrally in the package helper. If administrators later need to change allowed methods or business thresholds without code deployment, these values should move into controlled configuration/reference tables; the current schema does not contain such a configuration table.
 
-### 4. Which Oracle errors can each subprogram raise, and how will you turn them into messages a user can understand?
+### 4. Which Oracle errors can occur, and how are they presented?
 
-Expected errors include `NO_DATA_FOUND` for unknown IDs, `TOO_MANY_ROWS` for a lookup that should be unique, `DUP_VAL_ON_INDEX` for duplicate unique values, `VALUE_ERROR` for conversion/size problems, and `ZERO_DIVIDE` where a calculation could divide by zero. Business-rule failures (such as insufficient stock, non-positive quantities, or an invalid payment amount) will use named application errors via `RAISE_APPLICATION_ERROR`. Each subprogram will have an exception section that gives a clear operation-specific message and does not silently suppress unexpected errors.
+The subprograms handle expected conditions including missing rows (`NO_DATA_FOUND`), duplicate values (`DUP_VAL_ON_INDEX`), invalid values (`VALUE_ERROR`) and business-rule failures through named `RAISE_APPLICATION_ERROR` codes. Error messages identify the failed operation and expected correction. Unexpected errors are not silently ignored; transaction work is rolled back to the relevant savepoint and the error is propagated.
 
-### 5. Where should each COMMIT happen: inside the procedure or in the program that calls it? Why?
+### 5. Where should COMMIT happen, and why?
 
-The calling program should normally control `COMMIT` and `ROLLBACK`. This lets the caller treat creating a sale, adding its details, updating stock and recording its payment as one transaction. Procedures will not commit each individual step, because that could leave partial business operations permanently stored if a later step fails. A procedure may use a savepoint only when its documented transaction design requires a recoverable sub-operation; the caller remains responsible for the final transaction decision.
+The caller controls `COMMIT` or full `ROLLBACK` so multiple related operations can form one business transaction. The procedures establish savepoints for local recovery but do not commit each step. This prevents an early step from becoming permanent when a later step in the same sale/payment workflow fails.
 
-### 6. What does each window-function result tell you about your business, and what decision could someone make from it?
+### 6. What do the window-function results mean for business decisions?
 
-Medicine sales rankings identify high-demand products and can inform replenishment review. `LAG` comparisons show how a sale or period compares with its predecessor and can highlight changes that deserve investigation. Running totals show cumulative sales over time and help monitor progress. Cashier rankings provide a comparison of recorded sales activity and can support operational review; they should be interpreted with workload and shift context, not as a standalone measure of employee quality.
+Medicine rankings help identify products with high demand or revenue and can inform stock-planning reviews. `LAG` highlights changes between consecutive months for further investigation. A running total tracks cumulative revenue. Cashier rankings summarize recorded sales volume and revenue; they should be interpreted alongside shift and workload context, not as a standalone judgement of staff performance.
 
-### 7. How will you prove that every object you created compiled without errors?
+### 7. How is successful compilation proved?
 
-After compiling each procedure, function and package, query `USER_OBJECTS` for its status and `USER_ERRORS` for compiler diagnostics. The test scripts will also call each public subprogram with normal, boundary and invalid inputs. Screenshots will show the PDB/service context, compilation status and actual test output.
+Objects were compiled in SQL*Plus and checked through Oracle's object metadata. The procedures, functions, package specification and package body were observed with status `VALID`; `SHOW ERRORS PACKAGE BODY PKG_SALES` returned no errors. Final evidence should include a fresh `USER_OBJECTS` / `USER_ERRORS` verification and screenshots of compilation and test output.
 
-### 8. What naming convention will you use for procedures, functions, packages, cursors, exceptions, parameters and variables, and why does a convention matter?
+### 8. What naming convention is used?
 
-Use descriptive names with consistent prefixes: procedures `PRC_`, functions `FN_`, packages `PKG_`, cursors `CUR_`, user-defined exceptions `EX_`, parameters `P_`, and local variables `V_`. Use uppercase snake case for Oracle object identifiers and meaningful business terms (for example, `PRC_RECORD_PAYMENT`, `FN_CALCULATE_SALE_TOTAL`, and `PKG_SALES`). Consistent names make dependencies, intent and debugging easier to understand.
+- Procedures: `PRC_`
+- Functions: `FN_`
+- Packages: `PKG_`
+- Parameters: `P_`
+- Local variables: `V_`
+- Cursors: descriptive cursor names (for example, `CUR_MEDICINE_STOCK`)
+- User-defined exceptions: `EX_`
 
-## Transaction and testing strategy
+Uppercase snake case and descriptive business terms make object purpose and dependencies easier to recognize.
 
-Every procedure and function will have normal, boundary and invalid-input tests. Tests will record expected and actual results. At least one controlled failure test will demonstrate that a partially completed business operation is rolled back and leaves the relevant rows and stock quantities unchanged. Transaction tests will explicitly demonstrate `SAVEPOINT`, `ROLLBACK` and caller-controlled `COMMIT`.
+## Testing and transaction evidence
 
-## Script order and file headers
+Normal, invalid-input and selected boundary/error cases were executed for the procedures, functions and package operations. Observed successful checks include:
 
-Scripts will be numbered in dependency order. Every SQL script will begin with a comment header containing the student's name, student ID, group and project name. Compile and test dependent objects only after their prerequisites exist.
+- Sale creation and adding a sale detail updated totals/stock during the test; rollback restored the tested values.
+- Invalid quantities and insufficient stock were rejected with application errors.
+- Payment recording returned a payment ID; invalid payment methods and duplicate payment attempts were rejected.
+- Restocking increased stock during the test; rollback restored the previous stock.
+- Function tests returned expected totals, stock, availability and payment status for the tested IDs; missing IDs and null/invalid inputs raised the expected application errors.
+- Package functions returned the expected sale total and payment status; package restock was rolled back; invalid package inputs were rejected.
+- All four analytics scripts and the explicit-cursor report executed successfully.
+
+Test logs are stored under `tests/phase_v/`. The empty-sale boundary case for `FN_CALCULATE_SALE_TOTAL` has not been verified and is not claimed as passed. Test outputs must be recorded with expected and actual results; do not infer a passing case that was not executed. At least one rollback test demonstrates that a failed or deliberately reversed operation does not leave its tested changes in place.
+
+## Script headers and organization
+
+SQL scripts are numbered in dependency/order sequence and include the required student ID, group and project identification in their comment headers. Code is organized under:
+
+- `plsql/procedures/`
+- `plsql/functions/`
+- `plsql/packages/`
+- `plsql/analytics/`
+- `tests/phase_v/`
+- `screenshots/phase_v/`
+
+## Final verification checklist
+
+- [x] Five procedures implemented and compiled.
+- [x] Four functions implemented and compiled.
+- [x] Package specification and body compiled.
+- [x] Private package helper implemented.
+- [x] Explicit cursor and `BULK COLLECT` implemented and executed.
+- [x] Four window-function analytics implemented and executed.
+- [x] Exception handling and savepoint-based rollback behavior implemented.
+- [ ] Capture and commit final screenshots.
+- [ ] Run and record one final consolidated object-validity query.
+- [ ] Review test-log coverage against every required normal, boundary and invalid-input test.
