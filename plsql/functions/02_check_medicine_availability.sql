@@ -1,4 +1,5 @@
 /*
+  Name: Uwamahoro Chance
   File: 02_check_medicine_availability.sql
   Function: FN_CHECK_MEDICINE_AVAILABILITY
   Student ID: 29778
