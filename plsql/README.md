@@ -198,3 +198,9 @@ SQL scripts are numbered in dependency/order sequence and include the required s
 - Expected and received **ORA-20080: Invalid payment method. Use CASH, BANK_TRANSFER, or MOBILE_MONEY.**
 - The exception was caught by the test block.
 - Evidence: [`tests/phase_v/18_package_record_payment_invalid_method_test_log.md`](../tests/phase_v/18_package_record_payment_invalid_method_test_log.md).
+
+### Package RESTOCK_MEDICINE invalid-quantity test
+- Called `PKG_SALES.RESTOCK_MEDICINE` for medicine 20 with quantity `0`.
+- Expected and received **ORA-20031: Restock quantity must be greater than zero.**
+- The exception was caught by the test block.
+- Evidence: [`tests/phase_v/19_package_restock_medicine_invalid_quantity_test_log.md`](../tests/phase_v/19_package_restock_medicine_invalid_quantity_test_log.md).
