@@ -37,7 +37,7 @@ From the repository root:
 
 ```powershell
 py -m venv .venv
-.venv\\Scripts\\Activate.ps1
+.venv\Scripts\Activate.ps1
 py -m pip install -r innovation/requirements.txt
 ```
 
