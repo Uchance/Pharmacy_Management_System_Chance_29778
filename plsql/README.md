@@ -218,3 +218,24 @@ The package-level test evidence also includes:
 - `RESTOCK_MEDICINE`: zero restock quantity raised and caught ORA-20031.
 
 Final SQL*Plus output was checked directly during the verification session. The test logs and screenshots are maintained in the repository.
+
+## Final deliverables audit — 2026-12-12
+
+The Phase V repository contents were checked on the `main` branch.
+
+| Deliverable | Verified contents | Audit |
+|---|---:|---|
+| Procedure scripts | 5 numbered SQL files | PASS |
+| Function scripts | 4 numbered SQL files | PASS |
+| Package scripts | Specification and body (2 SQL files) | PASS |
+| Analytics scripts | 4 numbered SQL files | PASS |
+| Test evidence logs | 19 Markdown logs in `tests/phase_v/` | PASS |
+| Screenshots | 9 PNG files in `screenshots/phase_v/` | PASS |
+| Design and implementation documentation | This `README.md`, including all 8 design-question answers | PASS |
+| SQL script identity headers | Student ID, group and project checked across all 15 Phase V SQL scripts | PASS |
+
+During the audit, the explicit-cursor script header was completed to include the project member name, student ID, group and project. All required Phase V implementation and evidence folders contain their expected files.
+
+**Oracle runtime verification:** 11 relevant PL/SQL objects reported `VALID`; `USER_ERRORS` returned no rows. These results were observed in SQL*Plus on 2026-12-12.
+
+**Audit conclusion:** The Phase V deliverable structure, implementation scripts, test logs, screenshots and documentation are present in the repository. The Oracle compilation verification passed. The SQL*Plus execution evidence is recorded in the test logs; the database itself is not part of this GitHub file audit.
