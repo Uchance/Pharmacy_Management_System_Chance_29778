@@ -17,6 +17,7 @@
 | Test | Input | Expected result | Actual result | Status |
 |---|---|---|---|---|
 | Existing payment | Sale ID 100038 | Return PAID | Returned PAID | PASS |
+| Alternate valid status | Sale ID 100103 (existing PENDING payment) | Return PENDING | Returned PENDING | PASS |
 | Sale without payment record | Sale ID 999999 | ORA-20071: No payment record was found for this sale. | ORA-20071 returned | PASS |
 | Missing sale ID | NULL | ORA-20070: Sale ID is required. | ORA-20070 returned | PASS |
 
@@ -26,4 +27,4 @@ The function is read-only. Tests used SELECT statements and did not insert, upda
 
 ## Conclusion
 
-All three executed tests passed. The function retrieves an existing sale's payment status and reports the expected application errors for missing payment records and NULL sale IDs.
+All four executed tests passed. The function retrieves both observed valid statuses (`PAID` and `PENDING`) and reports the expected application errors for missing payment records and NULL sale IDs.
