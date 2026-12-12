@@ -1,4 +1,5 @@
 /*
+  Name: Uwamahoro Chance
   File: 03_get_medicine_stock.sql
   Function: FN_GET_MEDICINE_STOCK
   Student ID: 29778
