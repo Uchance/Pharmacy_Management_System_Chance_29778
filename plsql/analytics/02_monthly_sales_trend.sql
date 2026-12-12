@@ -1,4 +1,5 @@
 /*
+  Name: Uwamahoro Chance
   File: 02_monthly_sales_trend.sql
   Student ID: 29778
   Group: TUE
