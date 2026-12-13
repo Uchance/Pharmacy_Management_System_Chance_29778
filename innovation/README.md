@@ -1,88 +1,68 @@
-# Oracle Pharmacy Dashboard
+# Pharmacy Management System — Interactive Interface
 
-**Owner:** Uwamahoro Chance  
-**Student ID:** 29778  
-**Group:** TUE  
-**Project:** Pharmacy Management System
+**Student:** Uwamahoro Chance | **Student ID:** 29778 | **Group:** TUE
 
-## Purpose
+The Streamlit application in \`app.py\` provides a browser interface connected to
+\`TUE_29778_CHANCE_PHARM_DB\`. It includes an Add Record form and a records table
+for each of the seven project tables:
 
-This innovation is a graphical, read-only Streamlit dashboard connected to the project's Oracle PDB, `TUE_29778_CHANCE_PHARM_DB`. It displays live sales totals and trends, cashier summaries, medicine stock, top-selling medicines, and recent sale details.
+- SUPPLIER
+- MEDICINE
+- CUSTOMER
+- CASHIER
+- SALES
+- SALE_DETAILS
+- PAYMENT
 
-The dashboard is a monitoring and presentation layer. It does not create sales, change stock, record payments, or modify audit records. Business rules remain in Oracle PL/SQL and database triggers.
+## Database installation
 
-## Technology
+Connect as \`CHANCE_ADMIN\` to the project PDB and run these scripts in order:
 
-- Python 3
-- Streamlit
-- python-oracledb (Thin mode; no Oracle Client installation is normally required)
-- pandas
-- Oracle Database 21c XE
+\`\`\`sql
+@plsql/packages/03_pkg_dashboard_entry.sql
+@innovation/02_grant_dashboard_interface.sql
+\`\`\`
 
-## 1. Create a least-privilege dashboard account
+The package script creates \`PKG_DASHBOARD_ENTRY\`. The grants script gives
+\`PHARM_DASHBOARD\` SELECT on the seven tables and EXECUTE on that package.
+It does not grant direct INSERT, UPDATE, DELETE, DBA, or unrestricted SQL access.
 
-Connect to the project PDB using an authorized database administrator or `CHANCE_ADMIN`, then run:
+The package inserts supplier, medicine, customer, and cashier master records.
+It delegates sale creation, sale-detail additions, and payment recording to
+the existing \`PKG_SALES\` routines. Existing Oracle constraints and triggers
+remain active. In particular, cashier insert restrictions are enforced by the
+cashier trigger.
 
-```sql
-@innovation/setup_dashboard_user.sql
-```
+## Run the interface
 
-The script prompts for a password without displaying it. It creates `PHARM_DASHBOARD`, grants `CREATE SESSION`, and grants SELECT only on the data objects used by the dashboard. It does not grant DML, DBA, or access to `AUDIT_LOG`.
+Install dependencies from the repository root:
 
-If the user already exists, do not rerun the CREATE USER statement. An authorized administrator should inspect and grant only the missing privileges.
-
-## 2. Install the application
-
-From the repository root:
-
-```powershell
-py -m venv .venv
-.venv\Scripts\Activate.ps1
+\`\`\`powershell
 py -m pip install -r innovation/requirements.txt
-```
+\`\`\`
 
-## 3. Configure local connection variables
+Set local credentials in PowerShell. Do not commit passwords:
 
-Set the password in the local terminal session. Do not put it in GitHub or in source code.
-
-```powershell
+\`\`\`powershell
 $env:PHARMACY_DB_USER = "PHARM_DASHBOARD"
-$env:PHARMACY_DB_PASSWORD = "your-local-password"
+$cred = Get-Credential -UserName "PHARM_DASHBOARD" -Message "Enter the existing dashboard password"
+$env:PHARMACY_DB_PASSWORD = $cred.GetNetworkCredential().Password
 $env:PHARMACY_DB_DSN = "localhost:1521/TUE_29778_CHANCE_PHARM_DB"
-```
+.\.venv\Scripts\python.exe -m streamlit run innovation\app.py
+\`\`\`
 
-The application uses these environment variables and does not require a committed secrets file.
+## Interface behaviour
 
-## 4. Start the dashboard
+- Overview displays live database metrics and recent sales.
+- Each table module displays existing rows and its own Add Record form.
+- Medicines require an existing supplier.
+- Sales require a cashier and an in-stock medicine; customer is optional.
+- Sale Details require an existing sale and in-stock medicine.
+- Payments can be recorded for sales that do not yet have a payment.
+- Generated identity values are returned after successful sale/payment operations.
+- Oracle errors are displayed so that constraint, stock, trigger, and business-rule
+  rejections are visible.
 
-From the repository root:
-
-```powershell
-py -m streamlit run innovation/app.py
-```
-
-Streamlit prints the local address to open in a browser. Keep the terminal running while using the dashboard.
-
-## Dashboard features
-
-- Confirms the connected database, PDB, and session user.
-- Refuses to display project data if the connection is to a different PDB.
-- Filters sales and reports by a selected date range.
-- Displays sales count, sales revenue, and average sale.
-- Shows daily sales trend, cashier performance, medicine stock, top-selling medicines, and recent sale details.
-- Uses bind variables for date filters.
-
-The low-stock indicator is a dashboard-only threshold of 10 units; it is not represented as an implemented Oracle reorder rule.
-
-## Security design
-
-- Dedicated `PHARM_DASHBOARD` account with SELECT-only privileges on required objects.
-- No INSERT, UPDATE, DELETE, or EXECUTE privileges are granted by the setup script.
-- No database password is stored in the repository.
-- No transaction-writing controls are exposed in the interface.
-- The dashboard does not read `AUDIT_LOG`; audit evidence remains available to the administrator through the Phase VI evidence queries.
-- Existing Oracle triggers and PL/SQL routines remain authoritative for database business rules.
-
-## Validation and evidence
-
-The dashboard source and setup script are committed, but a live connection test must be completed on the student's computer against the actual PDB. Save screenshots under `screenshots/phase_vii/` showing the connected PDB name, dashboard metrics, inventory, and sales view. Do not label screenshots as live evidence until the app has successfully connected to the local database.
+This is an add-and-view interface, not a general-purpose SQL console. It does not
+expose update/delete operations. The application must be tested against the live
+project PDB after the two database scripts have been run.
