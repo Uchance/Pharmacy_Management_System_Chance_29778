@@ -81,7 +81,7 @@ def add_supplier():
         submitted=st.form_submit_button("Save supplier", type="primary")
     if submitted:
         try:
-            r=call_plsql("CHANCE_ADMIN.PKG_DASHBOARD_ENTRY.ADD_SUPPLIER",[name,phone,email,address,None],{4:oracledb.NUMBER})
+            r=call_plsql("CHANCE_ADMIN.PKG_DASHBOARD_ENTRY.ADD_SUPPLIER",[name,phone,email,address,None],{4:oracledb.DB_TYPE_NUMBER})
             st.success(f"Supplier saved. Supplier ID: {r[4]}")
         except Exception as e: show_error(e)
 
@@ -97,13 +97,14 @@ def add_medicine():
         supplier=st.selectbox("Supplier",list(suppliers))
         barcode=st.text_input("Barcode")
         name=st.text_input("Medicine name")
-        price=st.number_input("Unit price",min_value=0.01,step=0.01,format="%.2f")
-        expiry=st.date_input("Expiry date (optional)",value=None)
+        price=st.number_input("Unit price",min_value=0.01,value=0.01,step=0.01,format="%.2f")
+        has_expiry=st.checkbox("Enter an expiry date")
+        expiry=st.date_input("Expiry date",value=date.today()) if has_expiry else None
         submitted=st.form_submit_button("Save medicine",type="primary")
     if submitted:
         try:
             expiry_value=datetime.combine(expiry,time.min) if expiry else None
-            r=call_plsql("CHANCE_ADMIN.PKG_DASHBOARD_ENTRY.ADD_MEDICINE",[suppliers[supplier],barcode,name,price,expiry_value,None],{5:oracledb.NUMBER})
+            r=call_plsql("CHANCE_ADMIN.PKG_DASHBOARD_ENTRY.ADD_MEDICINE",[suppliers[supplier],barcode,name,price,expiry_value,None],{5:oracledb.DB_TYPE_NUMBER})
             st.success(f"Medicine saved with stock 0. Medicine ID: {r[5]}. Use Inventory to record received stock.")
         except Exception as e: show_error(e)
 
@@ -114,7 +115,7 @@ def add_customer():
         submitted=st.form_submit_button("Save customer",type="primary")
     if submitted:
         try:
-            r=call_plsql("CHANCE_ADMIN.PKG_DASHBOARD_ENTRY.ADD_CUSTOMER",[name,phone,email,None],{3:oracledb.NUMBER})
+            r=call_plsql("CHANCE_ADMIN.PKG_DASHBOARD_ENTRY.ADD_CUSTOMER",[name,phone,email,None],{3:oracledb.DB_TYPE_NUMBER})
             st.success(f"Customer saved. Customer ID: {r[3]}")
         except Exception as e: show_error(e)
 
@@ -126,7 +127,7 @@ def add_cashier():
         submitted=st.form_submit_button("Save cashier",type="primary")
     if submitted:
         try:
-            r=call_plsql("CHANCE_ADMIN.PKG_DASHBOARD_ENTRY.ADD_CASHIER",[name,phone,None],{2:oracledb.NUMBER})
+            r=call_plsql("CHANCE_ADMIN.PKG_DASHBOARD_ENTRY.ADD_CASHIER",[name,phone,None],{2:oracledb.DB_TYPE_NUMBER})
             st.success(f"Cashier saved. Cashier ID: {r[2]}")
         except Exception as e: show_error(e)
 
@@ -148,7 +149,7 @@ def add_sale():
     if submitted:
         try:
             customer_id=None if customer_label=="Walk-in / no customer" else customers[customer_label]
-            r=call_plsql("CHANCE_ADMIN.PKG_SALES.CREATE_SALE",[customer_id,cashiers[cashier_label],medicines[medicine_label],int(quantity),None],{4:oracledb.NUMBER})
+            r=call_plsql("CHANCE_ADMIN.PKG_SALES.CREATE_SALE",[customer_id,cashiers[cashier_label],medicines[medicine_label],int(quantity),None],{4:oracledb.DB_TYPE_NUMBER})
             st.success(f"Sale and first detail saved. Sale ID: {r[4]}")
         except Exception as e: show_error(e)
 
@@ -187,7 +188,7 @@ def add_payment():
         submitted=st.form_submit_button("Record payment",type="primary")
     if submitted:
         try:
-            r=call_plsql("CHANCE_ADMIN.PKG_SALES.RECORD_PAYMENT",[sales[sale],method,ref or None,None],{3:oracledb.NUMBER})
+            r=call_plsql("CHANCE_ADMIN.PKG_SALES.RECORD_PAYMENT",[sales[sale],method,ref or None,None],{3:oracledb.DB_TYPE_NUMBER})
             st.success(f"Payment recorded. Payment ID: {r[3]}")
         except Exception as e: show_error(e)
 
@@ -203,7 +204,7 @@ def restock_medicine():
         submitted=st.form_submit_button("Update stock",type="primary")
     if submitted:
         try:
-            r=call_plsql("CHANCE_ADMIN.PKG_SALES.RESTOCK_MEDICINE",[medicines[medicine],int(qty),None],{2:oracledb.NUMBER})
+            r=call_plsql("CHANCE_ADMIN.PKG_SALES.RESTOCK_MEDICINE",[medicines[medicine],int(qty),None],{2:oracledb.DB_TYPE_NUMBER})
             st.success(f"Stock updated. New quantity: {r[2]}")
         except Exception as e: show_error(e)
 
