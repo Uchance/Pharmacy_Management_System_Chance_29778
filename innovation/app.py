@@ -117,10 +117,6 @@ with st.sidebar:
         "Choose a module",
         ["Overview", "Suppliers", "Medicines", "Customers", "Cashiers", "Sales", "Sale Details", "Payments"],
     )
-    st.divider()
-    st.caption("Database: Oracle 21c XE")
-    st.caption("PDB: TUE_29778_CHANCE_PHARM_DB")
-    st.caption("Writes are performed through approved PL/SQL procedures.")
 
 if page == "Overview":
     st.subheader("System overview")
