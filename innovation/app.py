@@ -123,7 +123,7 @@ try:
             COUNT(*) AS SALES_COUNT,
             NVL(SUM(TOTAL_AMOUNT), 0) AS SALES_REVENUE,
             NVL(AVG(TOTAL_AMOUNT), 0) AS AVERAGE_SALE
-        FROM SALES
+        FROM CHANCE_ADMIN.SALES
         WHERE SALE_DATE >= :start_date
           AND SALE_DATE < :end_date
         """,
@@ -131,13 +131,13 @@ try:
     ).iloc[0]
 
     medicine_count = int(
-        scalar("SELECT COUNT(*) FROM VW_MEDICINE_READONLY")
+        scalar("SELECT COUNT(*) FROM CHANCE_ADMIN.VW_MEDICINE_READONLY")
     )
     low_stock_count = int(
         scalar(
             """
             SELECT COUNT(*)
-            FROM VW_MEDICINE_READONLY
+            FROM CHANCE_ADMIN.VW_MEDICINE_READONLY
             WHERE QUANTITY_IN_STOCK <= 10
             """
         )
@@ -163,7 +163,7 @@ try:
         SELECT TRUNC(SALE_DATE) AS SALE_DAY,
                COUNT(*) AS NUMBER_OF_SALES,
                SUM(TOTAL_AMOUNT) AS DAILY_REVENUE
-        FROM SALES
+        FROM CHANCE_ADMIN.SALES
         WHERE SALE_DATE >= :start_date
           AND SALE_DATE < :end_date
         GROUP BY TRUNC(SALE_DATE)
@@ -184,9 +184,9 @@ try:
         cashiers = query_df(
             """
             SELECT CASHIER_ID, CASHIER_NAME,
-                   TOTAL_SALES AS NUMBER_OF_SALES,
-                   TOTAL_REVENUE AS TOTAL_SALES_AMOUNT
-            FROM VW_SALES_SUMMARY
+                   TOTAL_SALES,
+                   TOTAL_REVENUE
+            FROM CHANCE_ADMIN.VW_SALES_SUMMARY
             ORDER BY TOTAL_REVENUE DESC, CASHIER_ID
             """
         )
@@ -198,7 +198,7 @@ try:
             """
             SELECT MEDICINE_ID, MEDICINE_NAME, QUANTITY_IN_STOCK,
                    UNIT_PRICE, EXPIRY_DATE
-            FROM VW_MEDICINE_READONLY
+            FROM CHANCE_ADMIN.VW_MEDICINE_READONLY
             ORDER BY QUANTITY_IN_STOCK ASC, MEDICINE_NAME
             """
         )
@@ -210,7 +210,7 @@ try:
         SELECT MEDICINE_NAME,
                SUM(QUANTITY) AS UNITS_SOLD,
                SUM(LINE_TOTAL) AS SALES_VALUE
-        FROM VW_SALES_REPORT
+        FROM CHANCE_ADMIN.VW_SALES_REPORT
         WHERE SALE_DATE >= :start_date
           AND SALE_DATE < :end_date
         GROUP BY MEDICINE_NAME
@@ -231,7 +231,7 @@ try:
         SELECT SALE_ID, SALE_DATE, CUSTOMER_NAME, CASHIER_NAME,
                MEDICINE_NAME, QUANTITY, UNIT_PRICE, LINE_TOTAL,
                PAYMENT_METHOD, PAYMENT_STATUS
-        FROM VW_SALES_REPORT
+        FROM CHANCE_ADMIN.VW_SALES_REPORT
         WHERE SALE_DATE >= :start_date
           AND SALE_DATE < :end_date
         ORDER BY SALE_DATE DESC, SALE_ID DESC
