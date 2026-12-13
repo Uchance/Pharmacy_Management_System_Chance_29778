@@ -69,7 +69,8 @@ The `SALE_DETAILS` table resolves the many-to-many relationship between sales an
 - [ERD image](docs/design/erd.png)
 - [Editable ERD source](docs/design/erd.drawio)
 - [Data dictionary](docs/design/data_dictionary.md)
-- [Relational schema](docs/design/relational_schema.md)\n- [Normalization notes](docs/design/normalization.md)
+- [Relational schema](docs/design/relational_schema.md)
+- [Normalization notes](docs/design/normalization.md)
 
 ## 5. Oracle environment
 
@@ -131,11 +132,11 @@ The implementation includes restricted-day checking, an autonomous audit-writing
 
 The current enforcement scope is limited to the tables covered by the implemented triggers; it should not be interpreted as universal enforcement across every operational table. The holiday calendar was empty in the final evidence run, and the test-date override was reset to NULL. See the [Phase VI report](docs/phase6_report.md), [PDF report](docs/Phase_VI_Report_Pharmacy_Management.pdf), and [evidence checklist](docs/phase6_evidence_checklist.md) for test results and limitations.
 
-## 8. Phase VII innovation: interactive dashboard interface
+## 8. Phase VII innovation: interactive pharmacy management interface
 
-The innovation is an **Oracle-connected Streamlit Pharmacy Dashboard** with a graphical user interface. The source application is in [innovation/app.py](innovation/app.py), with dependencies in [innovation/requirements.txt](innovation/requirements.txt), setup instructions in [innovation/README.md](innovation/README.md), and a least-privilege account script in [innovation/setup_dashboard_user.sql](innovation/setup_dashboard_user.sql).
+The innovation is an **Oracle-connected Streamlit application** with a graphical interface for viewing and adding records across all seven tables. The source application is in [innovation/app.py](innovation/app.py), with dependencies in [innovation/requirements.txt](innovation/requirements.txt), setup instructions in [innovation/README.md](innovation/README.md), the restricted PL/SQL package in [plsql/packages/03_pkg_dashboard_entry.sql](plsql/packages/03_pkg_dashboard_entry.sql), and dashboard grants in [innovation/02_grant_dashboard_interface.sql](innovation/02_grant_dashboard_interface.sql).
 
-The dashboard is designed to display live sales summaries and trends, cashier performance, medicine stock, top-selling medicines, and recent sale details. It uses a dedicated read-only `PHARM_DASHBOARD` account and confirms that the connected PDB is `TUE_29778_CHANCE_PHARM_DB`. It exposes no transaction-writing controls and does not access the audit log. Business rules remain in Oracle PL/SQL and triggers. The source is committed; successful live connection and screenshot evidence must still be completed on the local Oracle installation.
+The interface provides an Add Record form and a records table for SUPPLIER, MEDICINE, CUSTOMER, CASHIER, SALES, SALE_DETAILS, and PAYMENT. It connects to `TUE_29778_CHANCE_PHARM_DB` using `PHARM_DASHBOARD`. This account receives SELECT privileges and EXECUTE on a restricted definer-rights package, but no direct INSERT, UPDATE, or DELETE privileges. Master-data inserts use the package; sales, sale-detail, and payment operations delegate to the existing `PKG_SALES` routines. Database constraints and triggers remain active. The live database setup and end-to-end interface test must still be completed on the local Oracle installation.
 
 ## 9. Data pipeline
 
@@ -156,7 +157,7 @@ The detailed pipeline diagram is a Phase VII deliverable and will be stored at `
 
 ## 11. Future work
 
-- Complete and validate the interactive Streamlit dashboard against the project PDB.
+- Complete the local Oracle setup and end-to-end validation of the seven-table Streamlit interface.
 - Expand trigger coverage where additional business rules require database-level enforcement.
 - Load and maintain an authoritative holiday calendar if restricted-day rules are retained.
 - Add richer inventory movement and expiry reporting, supported by suitable source data and schema changes.
@@ -176,7 +177,9 @@ The detailed pipeline diagram is a Phase VII deliverable and will be stored at `
 | `plsql/` | Procedures, functions, packages, analytics, and trigger source location |
 | `queries/` | Reporting and phase evidence queries |
 | `tests/` and `screenshots/` | Test and implementation evidence |
-| `docs/` | Design, reports, evidence, pipeline, and presentation documentation |\n| `innovation/` | Streamlit dashboard source, setup, dependencies, and instructions |\n| `trace/` | SQL Trace and TKPROF output evidence |
+| `docs/` | Design, reports, evidence, pipeline, and presentation documentation |
+| `innovation/` | Streamlit dashboard source, setup, dependencies, and instructions |
+| `trace/` | SQL Trace and TKPROF output evidence |
 
 ## 13. Selected references (APA style)
 
