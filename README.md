@@ -59,8 +59,7 @@ The modeled process includes customer medicine requests, pharmacist verification
 
 ## Database design
 
-- [ERD image](docs/design/erd.png)
-- [Editable ERD](docs/design/erd.drawio)
+- docs/design/ERD.png
 - [Data dictionary](docs/design/data_dictionary.md)
 - [Relational schema](docs/design/relational_schema.md)
 - [Normalization notes](docs/design/normalization.md)
