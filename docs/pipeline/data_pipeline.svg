@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1408" height="704" viewBox="0 0 1408 704">
+<defs>
+ <style>
+ .navy{fill:#173b5c}.orange{fill:#e87532}.box{fill:#fff;stroke:#c9ced3;stroke-width:2.2}
+ .head{font:700 34px Arial,sans-serif;fill:#fff}.subhead{font:italic 700 25px Arial,sans-serif;fill:#fff}
+ .pill{font:700 19px Arial,sans-serif;fill:#fff}.num{font:700 16px Arial,sans-serif;fill:#111}
+ .body{font:15px Arial,sans-serif;fill:#222}.vertical{font:700 17px Arial,sans-serif;fill:#172d40}
+ .icon{font:700 27px Arial,sans-serif;fill:#fff}.bartext{font:700 23px Arial,sans-serif;fill:#fff}
+ </style>
+ <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="#c5cbd0"/></marker>
+</defs>
+<rect width="1408" height="704" fill="#fff"/>
+<rect x="242" y="12" width="924" height="102" rx="22" class="navy"/>
+<text x="704" y="55" text-anchor="middle" class="head">Pharmacy Management System – Phase VII</text>
+<text x="704" y="94" text-anchor="middle" class="subhead">Data Pipeline: From Raw Data to Insights</text>
+<path d="M255 171 H1190" stroke="#c5cbd0" stroke-width="2" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<rect x="523" y="151" width="362" height="40" rx="22" fill="#002b43"/>
+<text x="704" y="178" text-anchor="middle" class="pill">Data Pipeline / Discovery</text>
+<rect x="14" y="213" width="40" height="137" rx="20" fill="#d9dee3"/><text x="40" y="282" text-anchor="middle" class="vertical" transform="rotate(-90 40 282)">Batches</text>
+<rect x="14" y="361" width="40" height="137" rx="20" fill="#d9dee3"/><text x="40" y="430" text-anchor="middle" class="vertical" transform="rotate(-90 40 430)">Streams</text>
+<path d="M54 281 H92 M54 429 H92" stroke="#c5cbd0" stroke-width="2" marker-end="url(#arr)"/>
+<g>
+ <rect x="93" y="213" width="136" height="284" rx="18" class="box"/><rect x="127" y="255" width="68" height="67" rx="5" fill="none" stroke="#e87532" stroke-width="4"/><path d="M139 255v-12h37l19 18v13" fill="none" stroke="#e87532" stroke-width="4"/><rect x="126" y="284" width="70" height="29" rx="4" class="orange"/><text x="161" y="306" text-anchor="middle" class="icon">CSV</text>
+ <text x="161" y="369" text-anchor="middle" class="num">1. Raw</text><text x="161" y="388" text-anchor="middle" class="num">Sample CSV</text><text x="161" y="422" text-anchor="middle" class="body">Import sample</text><text x="161" y="442" text-anchor="middle" class="body">data files</text><text x="161" y="462" text-anchor="middle" class="body">(CSV format).</text>
+ <path d="M229 355 H252" stroke="#c5cbd0" stroke-width="2" marker-end="url(#arr)"/>
+ <rect x="253" y="213" width="136" height="284" rx="18" class="box"/><circle cx="320" cy="288" r="31" fill="none" stroke="#e87532" stroke-width="6"/><path d="M343 311l20 20" stroke="#e87532" stroke-width="7" stroke-linecap="round"/><path d="M304 300v-15m15 15v-30m15 30v-21" stroke="#e87532" stroke-width="6"/>
+ <text x="321" y="369" text-anchor="middle" class="num">2. Profiling &amp;</text><text x="321" y="388" text-anchor="middle" class="num">Quality Checks</text><text x="321" y="422" text-anchor="middle" class="body">Analyze data for</text><text x="321" y="442" text-anchor="middle" class="body">completeness,</text><text x="321" y="462" text-anchor="middle" class="body">accuracy and</text><text x="321" y="482" text-anchor="middle" class="body">consistency.</text>
+ <path d="M389 355 H412" stroke="#c5cbd0" stroke-width="2" marker-end="url(#arr)"/>
+ <rect x="413" y="213" width="136" height="284" rx="18" class="box"/><ellipse cx="481" cy="265" rx="28" ry="11" class="orange"/><path d="M453 265v42c0 15 56 15 56 0v-42M453 286c0 15 56 15 56 0" fill="none" stroke="#e87532" stroke-width="4"/><path d="M507 311l14-24" stroke="#e87532" stroke-width="7" stroke-linecap="round"/>
+ <text x="481" y="369" text-anchor="middle" class="num">3. Staging &amp;</text><text x="481" y="388" text-anchor="middle" class="num">Cleaning</text><text x="481" y="422" text-anchor="middle" class="body">Standardize,</text><text x="481" y="442" text-anchor="middle" class="body">clean and</text><text x="481" y="462" text-anchor="middle" class="body">prepare data for</text><text x="481" y="482" text-anchor="middle" class="body">loading.</text>
+ <path d="M549 355 H572" stroke="#c5cbd0" stroke-width="2" marker-end="url(#arr)"/>
+ <rect x="573" y="213" width="136" height="284" rx="18" class="box"/><rect x="633" y="259" width="20" height="20" rx="4" class="orange"/><path d="M643 279v21m-29 0h58m-58 0v15m29-15v15m29-15v15" stroke="#e87532" stroke-width="4" fill="none"/><rect x="602" y="315" width="22" height="16" rx="4" class="orange"/><rect x="632" y="315" width="22" height="16" rx="4" class="orange"/><rect x="662" y="315" width="22" height="16" rx="4" class="orange"/>
+ <text x="641" y="369" text-anchor="middle" class="num">4. Relational</text><text x="641" y="388" text-anchor="middle" class="num">Mapping &amp;</text><text x="641" y="407" text-anchor="middle" class="num">Loading</text><text x="641" y="441" text-anchor="middle" class="body">Map data to</text><text x="641" y="461" text-anchor="middle" class="body">schema and load</text><text x="641" y="481" text-anchor="middle" class="body">into relational</text><text x="641" y="501" text-anchor="middle" class="body">tables.</text>
+ <path d="M709 355 H732" stroke="#c5cbd0" stroke-width="2" marker-end="url(#arr)"/>
+ <rect x="733" y="213" width="136" height="284" rx="18" class="box"/><ellipse cx="801" cy="264" rx="28" ry="11" class="orange"/><path d="M773 264v41c0 15 56 15 56 0v-41M773 285c0 15 56 15 56 0" fill="none" stroke="#e87532" stroke-width="4"/><path d="M816 293l8 8 15-18" stroke="#fff" stroke-width="4" fill="none"/>
+ <text x="801" y="369" text-anchor="middle" class="num">5. Oracle Tables</text><text x="801" y="388" text-anchor="middle" class="num">&amp; Constraints</text><text x="801" y="422" text-anchor="middle" class="body">Store data in</text><text x="801" y="442" text-anchor="middle" class="body">Oracle 21c XE with</text><text x="801" y="462" text-anchor="middle" class="body">constraints and</text><text x="801" y="482" text-anchor="middle" class="body">referential integrity.</text>
+ <path d="M869 355 H892" stroke="#c5cbd0" stroke-width="2" marker-end="url(#arr)"/>
+ <rect x="893" y="213" width="136" height="284" rx="18" class="box"/><circle cx="961" cy="283" r="34" fill="none" stroke="#e87532" stroke-width="10"/><text x="961" y="290" text-anchor="middle" font="700 15px Arial" fill="#e87532">PL/SQL</text><path d="M961 240v-11m0 108v-11m-43-43h-11m108 0h-11m-72-31l-8-8m76 76l-8-8m0-60l8-8m-76 76l8-8" stroke="#e87532" stroke-width="8"/>
+ <text x="961" y="369" text-anchor="middle" class="num">6. PL/SQL</text><text x="961" y="388" text-anchor="middle" class="num">Operations &amp;</text><text x="961" y="407" text-anchor="middle" class="num">Analytics</text><text x="961" y="441" text-anchor="middle" class="body">Run business</text><text x="961" y="461" text-anchor="middle" class="body">logic, generate</text><text x="961" y="481" text-anchor="middle" class="body">reports and</text><text x="961" y="501" text-anchor="middle" class="body">analytics.</text>
+ <path d="M1029 355 H1052" stroke="#c5cbd0" stroke-width="2" marker-end="url(#arr)"/>
+ <rect x="1053" y="213" width="136" height="284" rx="18" class="box"/><path d="M1121 250l35 15v27c0 24-17 40-35 49-18-9-35-25-35-49v-27z" class="orange"/><path d="M1106 291l11 11 22-24" stroke="#fff" stroke-width="6" fill="none"/>
+ <text x="1121" y="369" text-anchor="middle" class="num">7. Trigger-Based</text><text x="1121" y="388" text-anchor="middle" class="num">Controls &amp; Audit</text><text x="1121" y="422" text-anchor="middle" class="body">Enforce rules,</text><text x="1121" y="442" text-anchor="middle" class="body">maintain audit</text><text x="1121" y="462" text-anchor="middle" class="body">logs and ensure</text><text x="1121" y="482" text-anchor="middle" class="body">data integrity.</text>
+ <path d="M1189 355 H1213 V294 H1238" stroke="#c5cbd0" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+ <rect x="1240" y="224" width="133" height="252" rx="18" class="box"/><rect x="1255" y="239" width="108" height="70" rx="8" fill="#fff" stroke="#e87532" stroke-width="4"/><path d="M1268 292l19-22 17 10 27-26" stroke="#e87532" stroke-width="5" fill="none"/><path d="M1298 312h25m-12-3v12" stroke="#e87532" stroke-width="4"/>
+ <text x="1306" y="353" text-anchor="middle" class="num">8. Dashboard &amp;</text><text x="1306" y="372" text-anchor="middle" class="num">Final Results</text><text x="1306" y="406" text-anchor="middle" class="body">Visualize insights</text><text x="1306" y="426" text-anchor="middle" class="body">with the Streamlit</text><text x="1306" y="446" text-anchor="middle" class="body">dashboard.</text>
+</g>
+<rect x="14" y="525" width="1380" height="53" class="navy"/>
+<text x="704" y="559" text-anchor="middle" class="bartext">✓  Clean Data   •   ✓  Trusted Processing   •   ✓  Secure Data   •   ✓  Actionable Insights</text>
+<rect x="215" y="599" width="978" height="82" rx="20" fill="#edf2f5" stroke="#c9ced3" stroke-width="2"/>
+<text x="704" y="635" text-anchor="middle" font="italic 700 24px Arial" fill="#173b5c">Pharmacy Management System – Phase VII</text>
+<text x="704" y="662" text-anchor="middle" font="italic 700 20px Arial" fill="#173b5c">Data Pipeline for Reliable, Secure and Insightful Pharmacy Operations</text>
+</svg>

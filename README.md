@@ -94,9 +94,12 @@ The project demonstrates restricted-day checks, autonomous audit writing, limite
 
 ## Data pipeline
 
-Raw sample CSV → profiling and quality checks → staging and cleaning → relational mapping and loading → Oracle tables and constraints → PL/SQL operations and analytics → trigger-based controls and audit → dashboard and final results.
+The project pipeline follows the stages shown below, from the raw sample CSV through quality checks, staging and cleaning, relational mapping and loading, Oracle constraints, PL/SQL analytics, trigger-based controls and audit, and the Streamlit dashboard.
 
-The pipeline diagram is a Phase VII deliverable and will be stored at `docs/pipeline/data_pipeline.png` when completed.
+![Pharmacy Management System data pipeline](docs/pipeline/data_pipeline.svg)
+
+- [Open the data pipeline diagram](docs/pipeline/data_pipeline.svg)
+- [Browse the pipeline deliverables](docs/pipeline/)
 
 ## Repository map
 
