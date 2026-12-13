@@ -1,0 +1,28 @@
+/*
+  Name: Uwamahoro Chance
+  Student ID: 29778
+  Group: TUE
+  Project: Pharmacy Management System
+  Phase: VII - Interactive Oracle Interface
+  File: 02_grant_dashboard_interface.sql
+
+  Run as CHANCE_ADMIN while connected to TUE_29778_CHANCE_PHARM_DB.
+  Grants read access to the seven project tables and EXECUTE on the restricted
+  entry package. PHARM_DASHBOARD receives no direct INSERT, UPDATE, or DELETE.
+*/
+
+GRANT SELECT ON SUPPLIER TO PHARM_DASHBOARD;
+GRANT SELECT ON MEDICINE TO PHARM_DASHBOARD;
+GRANT SELECT ON CUSTOMER TO PHARM_DASHBOARD;
+GRANT SELECT ON CASHIER TO PHARM_DASHBOARD;
+GRANT SELECT ON SALES TO PHARM_DASHBOARD;
+GRANT SELECT ON SALE_DETAILS TO PHARM_DASHBOARD;
+GRANT SELECT ON PAYMENT TO PHARM_DASHBOARD;
+
+GRANT EXECUTE ON PKG_DASHBOARD_ENTRY TO PHARM_DASHBOARD;
+
+-- Verify effective object privileges for the dashboard account.
+SELECT TABLE_NAME, PRIVILEGE
+FROM USER_TAB_PRIVS_MADE
+WHERE GRANTEE = 'PHARM_DASHBOARD'
+ORDER BY TABLE_NAME, PRIVILEGE;
